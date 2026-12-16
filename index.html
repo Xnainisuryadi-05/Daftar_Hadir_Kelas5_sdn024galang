@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#b91c1c">
+<title>Absensi Kelas 5 - SDN 024 Galang</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#f6f4f2;color:#1f2937;padding-bottom:90px}
+header{background:#b91c1c;color:#fff;padding:18px 16px}
+header h1{font-size:19px}header p{font-size:13px;opacity:.9}
+main{max-width:520px;margin:auto;padding:12px}
+.kartu{background:#fff;border-radius:12px;padding:14px;margin-bottom:10px;box-shadow:0 1px 3px #0001}
+label{display:block;font-size:13px;margin:8px 0 4px}
+input{width:100%;padding:11px;border:1px solid #d1d5db;border-radius:8px;font-size:16px}
+button,.tombol{display:inline-block;border:0;border-radius:8px;padding:12px;font-size:15px;background:#b91c1c;color:#fff;text-decoration:none;cursor:pointer}
+button:disabled{opacity:.5}
+.lebar{width:100%;margin-top:12px}
+.tab{display:flex;gap:8px;margin-bottom:10px}
+.tab button{flex:1;background:#e5e7eb;color:#374151}.tab button.aktif{background:#b91c1c;color:#fff}
+.pilih{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}
+.pilih button{background:#f3f4f6;color:#374151;padding:10px 0}
+.pilih button.on.Hadir{background:#15803d;color:#fff}.pilih button.on.Sakit{background:#b45309;color:#fff}
+.pilih button.on.Izin{background:#1d4ed8;color:#fff}.pilih button.on.Alpa{background:#b91c1c;color:#fff}
+.kecil{font-size:12px;color:#6b7280}
+.wa{background:#15803d;font-size:13px;padding:8px 12px;margin-top:8px}
+.angka{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;gap:6px}
+.angka b{display:block;font-size:24px}
+.baris{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #eee}
+.bawah{position:fixed;bottom:0;left:0;right:0;background:#fff;padding:10px 16px;box-shadow:0 -2px 8px #0002}
+.bawah button{display:block;width:100%;max-width:500px;margin:auto}
+#pesan{position:fixed;top:10px;left:16px;right:16px;background:#111827;color:#fff;padding:12px;border-radius:8px;text-align:center;display:none;z-index:9}
+.contoh{background:#fef3c7;border:1px solid #f59e0b;font-size:13px}
+button.abu{background:#e5e7eb;color:#374151}
+video{width:100%;border-radius:10px;background:#000;aspect-ratio:3/4;object-fit:cover}
+#hasilScan{text-align:center;font-weight:700;font-size:18px;padding:12px;border-radius:8px;margin-top:8px}
+#hasilScan.ok{background:#dcfce7;color:#166534}#hasilScan.salah{background:#fee2e2;color:#991b1b}
+#cetak{padding:12px;background:#fff}
+#kartuQR{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+.qr{border:1px dashed #6b7280;text-align:center;padding:10px;break-inside:avoid;font-size:13px}
+.qr svg{width:100%;max-width:170px;height:auto}
+body.memindai #fGuru,body.memindai main>.tab,body.memindai #contoh{display:none}
+body.mencetak header,body.mencetak main,body.mencetak .bawah{display:none}
+@media print{.tanpaCetak,#pesan{display:none!important}body{background:#fff;padding:0}#kartuQR{grid-template-columns:repeat(3,1fr)}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><h1>Absensi Kelas 5</h1><p>SD Negeri 024 Galang</p></header>
+<main>
+  <div id="contoh" class="kartu contoh" hidden>MODE CONTOH: nama siswa rekaan, data belum masuk Spreadsheet. Sandi: <b>contoh</b> · Kode orang tua: <b>CONTOH01</b>. Untuk uji scan, buka Cetak kartu QR.</div>
+  <div class="tab"><button id="tGuru" class="aktif">Guru</button><button id="tOrtu">Orang Tua</button></div>
+
+  <section id="guru">
+    <form id="fGuru" class="kartu">
+      <label>Pilih kelas</label>
+      <div class="tab"><button type="button" data-kelas="5A">Kelas 5A</button><button type="button" data-kelas="5B">Kelas 5B</button></div>
+      <label for="nama">Nama guru</label><input id="nama" required maxlength="50">
+      <label for="sandi">Kata sandi</label><input id="sandi" type="password" required autocomplete="current-password">
+      <label for="tanggal">Tanggal</label><input id="tanggal" type="date" required>
+      <button class="lebar">Buka daftar siswa</button>
+    </form>
+    <div id="menu" class="kartu" hidden>
+      <b id="judul"></b>
+      <button type="button" class="lebar" id="bScan">Mulai scan QR</button>
+      <button type="button" class="lebar abu" id="bKartu">Cetak kartu QR</button>
+    </div>
+    <div id="pemindai" class="kartu" hidden>
+      <video id="video" playsinline muted></video>
+      <p id="hasilScan" role="status">Arahkan kartu QR ke kamera</p>
+      <button type="button" class="lebar abu" id="bBalik">Ganti kamera</button>
+      <button type="button" class="lebar" id="bSelesai">Selesai scan</button>
+    </div>
+    <div id="daftar"></div>
+  </section>
+
+  <section id="ortu" hidden>
+    <form id="fOrtu" class="kartu">
+      <label for="kode">Kode anak (dari wali kelas)</label><input id="kode" required autocapitalize="characters">
+      <button class="lebar">Lihat kehadiran</button>
+    </form>
+    <div id="hasil"></div>
+  </section>
+</main>
+<div class="bawah" id="bawah" hidden><button id="simpan">Simpan absensi</button></div>
+<section id="cetak" hidden><p class="tanpaCetak"><button type="button" id="bPrint">Cetak</button> <button type="button" id="bTutup" class="abu">Kembali</button></p><div id="kartuQR"></div></section>
+<div id="pesan" role="status"></div>
+<script src="lib/jsQR.js"></script>
+<script src="lib/qrcode.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
