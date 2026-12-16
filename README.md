@@ -1,0 +1,2 @@
+# Daftar_Hadir_Kelas5_sdn024galang
+SELAMAT DATANG DI ABSEN DIGITAL KELAS 5
