@@ -4,8 +4,6 @@ let siswa = [], sesi = null, berubah = false;
 
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const simpanLokal = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
-const bacaLokal = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
 
 function pesan(t) {
   $('pesan').textContent = t;
@@ -74,16 +72,25 @@ function gambar() {
   $('daftar').innerHTML = siswa.map((s, i) => `
     <div class="kartu">
       <b>${i + 1}. ${esc(s.nama)}</b> <span class="kecil">NIS ${esc(s.nis)}</span>
-      <div class="pilih">${STATUS.map(x => `<button type="button" data-i="${i}" data-s="${x}" class="${x}${s.status === x ? ' on' : ''}">${x}</button>`).join('')}</div>
-      <input data-k="${i}" placeholder="Keterangan (boleh kosong)" maxlength="150" value="${esc(s.ket)}">
-      ${s.tersimpan && s.status !== 'Hadir' ? `<a class="tombol wa" target="_blank" rel="noopener" href="${esc(tautanWA(s, sesi.tanggal))}">Kabari orang tua via WhatsApp</a>` : ''}
-    </div>`).join('') || '<div class="kartu">Belum ada siswa kelas ini di lembar Siswa.</div>';
+      <div class="pilih">${STATUS.map(x => `<button type="button" data-i="${i}" data-s="${x}" class="${x}${s.status === x ? ' on' : ''}">${t(x)}</button>`).join('')}</div>
+      <input data-k="${i}" placeholder="${t('ket')}" maxlength="150" value="${esc(s.ket)}">
+      ${s.tersimpan && s.status !== 'Hadir' ? `<a class="tombol wa" target="_blank" rel="noopener" href="${esc(tautanWA(s, sesi.tanggal))}">${t('wa')}</a>` : ''}
+    </div>`).join('') || `<div class="kartu">${t('kosong')}</div>`;
   $('bawah').hidden = !siswa.length || $('guru').hidden;
 }
 
+function tulisJudul() {
+  if (sesi) $('judul').textContent = `${t('kelas')} ${sesi.kelas} · ${sesi.tanggal}`;
+}
+addEventListener('bahasa', () => {
+  tulisJudul();
+  if (sesi) gambar();
+  gambarAnak();
+});
+
 let kelas = bacaLokal('kelas') === '5B' ? '5B' : '5A';
 function pilihKelas(k) {
-  if (k !== kelas && berubah && !confirm('Perubahan belum disimpan. Ganti kelas?')) return;
+  if (k !== kelas && berubah && !confirm(t('gantiKelas'))) return;
   if (k !== kelas) { siswa = []; sesi = null; berubah = false; tutupKamera(); $('daftar').innerHTML = ''; $('menu').hidden = $('bawah').hidden = true; }
   kelas = k; simpanLokal('kelas', k);
   document.querySelectorAll('[data-kelas]').forEach(b => b.className = b.dataset.kelas === k ? 'aktif' : '');
@@ -96,7 +103,7 @@ async function muat(q) {
   sesi = q;
   siswa = r.siswa.map(s => ({ ...s, tersimpan: !!s.status }));
   berubah = false;
-  $('judul').textContent = `Kelas ${q.kelas} · ${q.tanggal}`;
+  tulisJudul();
   $('menu').hidden = false;
   $('bScan').hidden = q.tanggal !== hariIni(); // scan hanya untuk hari ini
   gambar();
@@ -104,14 +111,14 @@ async function muat(q) {
 
 $('fGuru').onsubmit = async e => {
   e.preventDefault();
-  if (berubah && !confirm('Perubahan belum disimpan. Tetap muat ulang?')) return;
+  if (berubah && !confirm(t('muatUlang'))) return;
   const tombol = e.submitter; tombol.disabled = true;
   try {
     const q = { sandi: $('sandi').value, tanggal: $('tanggal').value, guru: $('nama').value.trim(), kelas };
     tutupKamera();
     await muat(q);
     simpanLokal('guru', q.guru);
-  } catch (err) { pesan(err.message); }
+  } catch (err) { pesan(terjemah(err.message)); }
   tombol.disabled = false;
 };
 
@@ -135,7 +142,7 @@ async function bukaKamera() {
     baca(ini);
   } catch (err) {
     selesaiScan();
-    pesan('Kamera tidak bisa dibuka. Izinkan akses kamera.');
+    pesan(t('kamera'));
   }
 }
 
@@ -169,13 +176,13 @@ function tulisHasil(teks, jenis) {
 
 async function catat(qr) {
   sibuk = true; terakhir = qr;
-  tulisHasil('Menyimpan... tunggu');
+  tulisHasil(t('menyimpan'));
   try {
     const r = await api({ aksi: 'scan', ...sesi, qr });
-    tulisHasil(r.sudah ? `${r.nama} sudah absen` : `✓ ${r.nama} HADIR ${r.jam}`, 'ok');
+    tulisHasil(r.sudah ? t('sudah', r.nama) : t('berhasil', r.nama, r.jam), 'ok');
     navigator.vibrate?.(150);
   } catch (err) {
-    tulisHasil(err.message, 'salah');
+    tulisHasil(terjemah(err.message), 'salah');
     terakhir = ''; // boleh dicoba lagi
     await new Promise(ok => setTimeout(ok, 2000));
   }
@@ -184,14 +191,14 @@ async function catat(qr) {
 
 async function selesaiScan() {
   tutupKamera();
-  tulisHasil('Arahkan kartu QR ke kamera');
+  tulisHasil(t('arahkan'));
   if (!sesi) return;
   $('menu').hidden = false;
-  try { await muat(sesi); } catch (err) { pesan(err.message); }
+  try { await muat(sesi); } catch (err) { pesan(terjemah(err.message)); }
 }
 
 $('bScan').onclick = () => {
-  if (berubah) return pesan('Simpan dulu perubahan sebelum scan');
+  if (berubah) return pesan(t('simpanDulu'));
   bukaKamera();
 };
 $('bBalik').onclick = () => { arah = arah === 'user' ? 'environment' : 'user'; bukaKamera(); };
@@ -201,9 +208,9 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && ali
 /* ---------- Kartu QR ---------- */
 $('bKartu').onclick = () => {
   $('kartuQR').innerHTML = siswa.map(s => {
-    if (!s.qr) return `<div class="qr">${esc(s.nama)}<br>Belum ada kode QR</div>`;
+    if (!s.qr) return `<div class="qr">${esc(s.nama)}<br>${t('tanpaQR')}</div>`;
     const q = qrcode(0, 'M'); q.addData(s.qr); q.make();
-    return `<div class="qr">${q.createSvgTag({ cellSize: 4, margin: 16, scalable: true })}<b>${esc(s.nama)}</b><br>Kelas ${esc(sesi.kelas)} · NIS ${esc(s.nis)}<br>SDN 024 Galang</div>`;
+    return `<div class="qr"><img src="logo.png" alt=""><br>${q.createSvgTag({ cellSize: 4, margin: 16, scalable: true })}<b>${esc(s.nama)}</b><br>${t('kelas')} ${esc(sesi.kelas)} · NIS ${esc(s.nis)}<br>SDN 024 Galang</div>`;
   }).join('');
   $('cetak').hidden = false; document.body.classList.add('mencetak');
 };
@@ -223,31 +230,38 @@ $('daftar').oninput = e => {
 $('simpan').onclick = async () => {
   const ubah = siswa.filter(s => s.status && !s.tersimpan);
   const belum = siswa.filter(s => !s.status).length;
-  if (!ubah.length) return pesan('Tidak ada perubahan untuk disimpan');
+  if (!ubah.length) return pesan(t('nihil'));
   $('simpan').disabled = true;
   try {
     const r = await api({ aksi: 'simpan', ...sesi, data: ubah.map(({ nis, status, ket }) => ({ nis, status, ket })) });
     ubah.forEach(s => s.tersimpan = true);
     berubah = false; gambar();
-    pesan(`Tersimpan: ${r.jumlah} siswa. Belum diabsen: ${belum}. Email: ${r.email}`);
-  } catch (err) { pesan('Gagal menyimpan: ' + err.message); }
+    pesan(t('tersimpan', r.jumlah, belum, r.email));
+  } catch (err) { pesan(t('gagal', terjemah(err.message))); }
   $('simpan').disabled = false;
 };
 addEventListener('beforeunload', e => { if (berubah) e.preventDefault(); });
 
 /* ---------- Orang tua ---------- */
+let dataAnak = null;
+function gambarAnak() {
+  const r = dataAnak;
+  if (!r) return;
+  const bulan = hariIni().slice(0, 7);
+  const hitung = s => r.riwayat.filter(x => x.tanggal.startsWith(bulan) && x.status === s).length;
+  $('hasil').innerHTML = `<div class="kartu"><b>${esc(r.nama)}</b> <span class="kecil">${t('kelas')} ${esc(r.kelas)}</span><p class="kecil">${t('bulanIni')}</p>
+    <div class="angka">${STATUS.map(s => `<div><b>${hitung(s)}</b>${t(s)}</div>`).join('')}</div></div>
+    <div class="kartu">${r.riwayat.slice(0, 40).map(x => `<div class="baris"><span>${esc(x.tanggal)}</span><span><b>${esc(t(x.status))}</b> <span class="kecil">${esc(x.ket)}</span></span></div>`).join('') || t('belumAda')}</div>`;
+}
 $('fOrtu').onsubmit = async e => {
   e.preventDefault();
   const kode = $('kode').value.trim().toUpperCase();
   try {
     const r = await api({ aksi: 'ortu', kode });
     simpanLokal('kode', kode);
-    const bulan = hariIni().slice(0, 7);
-    const hitung = s => r.riwayat.filter(x => x.tanggal.startsWith(bulan) && x.status === s).length;
-    $('hasil').innerHTML = `<div class="kartu"><b>${esc(r.nama)}</b> <span class="kecil">Kelas ${esc(r.kelas)}</span><p class="kecil">Bulan ini</p>
-      <div class="angka">${STATUS.map(s => `<div><b>${hitung(s)}</b>${s}</div>`).join('')}</div></div>
-      <div class="kartu">${r.riwayat.slice(0, 40).map(x => `<div class="baris"><span>${esc(x.tanggal)}</span><span><b>${esc(x.status)}</b> <span class="kecil">${esc(x.ket)}</span></span></div>`).join('') || 'Belum ada data.'}</div>`;
-  } catch (err) { $('hasil').innerHTML = ''; pesan(err.message); }
+    dataAnak = r;
+    gambarAnak();
+  } catch (err) { dataAnak = null; $('hasil').innerHTML = ''; pesan(terjemah(err.message)); }
 };
 
 /* ---------- Umum ---------- */

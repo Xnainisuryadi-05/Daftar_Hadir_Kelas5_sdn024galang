@@ -3,94 +3,140 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#b91c1c">
+<meta name="theme-color" content="#0b4f9c">
 <title>Absensi Kelas 5 - SDN 024 Galang</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png">
+<link rel="icon" href="icon-192.png">
 <style>
+:root{--utama:#0b4f9c;--latar:#eef4fb;--kartu:#fff;--teks:#1f2937;--redup:#6b7280;--lunak:#eef0f3;--garis:#d1d5db}
+[data-tema=merah]{--utama:#b91c1c;--latar:#f6f4f2}[data-tema=hijau]{--utama:#047857;--latar:#eef8f4}[data-tema=ungu]{--utama:#6d28d9;--latar:#f5f1fd}
+[data-tema=gelap]{--utama:#2563eb;--latar:#0f172a;--kartu:#1e293b;--teks:#f1f5f9;--redup:#94a3b8;--lunak:#334155;--garis:#475569}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:system-ui,sans-serif;background:#f6f4f2;color:#1f2937;padding-bottom:90px}
-header{background:#b91c1c;color:#fff;padding:18px 16px}
-header h1{font-size:19px}header p{font-size:13px;opacity:.9}
+body{font-family:system-ui,sans-serif;background:var(--latar);color:var(--teks);padding-bottom:90px}
+header{background:linear-gradient(135deg,var(--utama),color-mix(in srgb,var(--utama),#000 35%));color:#fff;display:flex;align-items:center;gap:12px;padding:16px 14px 34px}
+header img{width:64px;height:64px;object-fit:contain;filter:drop-shadow(0 2px 5px #0006);flex:none}
+header div{flex:1;min-width:0}header h1{font-size:18px;letter-spacing:.3px}header p{font-size:13px;opacity:.9}
+#bMenu{background:#ffffff26;width:44px;height:44px;padding:0;font-size:24px;flex:none}
+.bilah{max-width:496px;margin:-22px auto 0;width:calc(100% - 24px);background:var(--kartu);border-radius:14px;padding:8px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;box-shadow:0 4px 14px #0002;min-height:56px}
+#hariTanggal{font-size:13px;color:var(--redup);flex:1}
+#jamDigital{font:700 20px ui-monospace,monospace;color:var(--teks);font-variant-numeric:tabular-nums}
+#jamAnalog{width:44px;height:44px;flex:none;stroke:var(--teks);stroke-linecap:round}
 main{max-width:520px;margin:auto;padding:12px}
-.kartu{background:#fff;border-radius:12px;padding:14px;margin-bottom:10px;box-shadow:0 1px 3px #0001}
-label{display:block;font-size:13px;margin:8px 0 4px}
-input{width:100%;padding:11px;border:1px solid #d1d5db;border-radius:8px;font-size:16px}
-button,.tombol{display:inline-block;border:0;border-radius:8px;padding:12px;font-size:15px;background:#b91c1c;color:#fff;text-decoration:none;cursor:pointer}
+.kartu{background:var(--kartu);border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 2px 10px #0000000f}
+label{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}
+input{width:100%;padding:12px;border:1px solid var(--garis);border-radius:10px;font-size:16px;background:var(--kartu);color:var(--teks)}
+input:focus,button:focus-visible{outline:2px solid var(--utama);outline-offset:1px}
+button,.tombol{display:inline-block;border:0;border-radius:10px;padding:12px;font-size:15px;font-weight:600;background:var(--utama);color:#fff;text-decoration:none;cursor:pointer}
 button:disabled{opacity:.5}
 .lebar{width:100%;margin-top:12px}
 .tab{display:flex;gap:8px;margin-bottom:10px}
-.tab button{flex:1;background:#e5e7eb;color:#374151}.tab button.aktif{background:#b91c1c;color:#fff}
+.tab button{flex:1;background:var(--lunak);color:var(--teks)}.tab button.aktif{background:var(--utama);color:#fff}
 .pilih{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}
-.pilih button{background:#f3f4f6;color:#374151;padding:10px 0}
+.pilih button{background:var(--lunak);color:var(--teks);padding:10px 0;font-size:14px}
 .pilih button.on.Hadir{background:#15803d;color:#fff}.pilih button.on.Sakit{background:#b45309;color:#fff}
 .pilih button.on.Izin{background:#1d4ed8;color:#fff}.pilih button.on.Alpa{background:#b91c1c;color:#fff}
-.kecil{font-size:12px;color:#6b7280}
+.kecil{font-size:12px;color:var(--redup)}
 .wa{background:#15803d;font-size:13px;padding:8px 12px;margin-top:8px}
-.angka{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;gap:6px}
+.angka{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;gap:6px;font-size:13px}
 .angka b{display:block;font-size:24px}
-.baris{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #eee}
-.bawah{position:fixed;bottom:0;left:0;right:0;background:#fff;padding:10px 16px;box-shadow:0 -2px 8px #0002}
+.baris{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--garis)}
+.bawah{position:fixed;bottom:0;left:0;right:0;background:var(--kartu);padding:10px 16px;box-shadow:0 -2px 8px #0002}
 .bawah button{display:block;width:100%;max-width:500px;margin:auto}
-#pesan{position:fixed;top:10px;left:16px;right:16px;background:#111827;color:#fff;padding:12px;border-radius:8px;text-align:center;display:none;z-index:9}
-.contoh{background:#fef3c7;border:1px solid #f59e0b;font-size:13px}
-button.abu{background:#e5e7eb;color:#374151}
-video{width:100%;border-radius:10px;background:#000;aspect-ratio:3/4;object-fit:cover}
-#hasilScan{text-align:center;font-weight:700;font-size:18px;padding:12px;border-radius:8px;margin-top:8px}
+#pesan{position:fixed;top:10px;left:16px;right:16px;background:#111827;color:#fff;padding:12px;border-radius:10px;text-align:center;display:none;z-index:9}
+.contoh{background:#fef3c7;color:#78350f;border:1px solid #f59e0b;font-size:13px}
+button.abu{background:var(--lunak);color:var(--teks)}
+#tirai{position:fixed;inset:0;background:#0008;z-index:5}
+#laci{position:fixed;top:0;right:0;bottom:0;width:min(320px,88vw);background:var(--kartu);color:var(--teks);z-index:6;overflow-y:auto;padding:16px;box-shadow:-4px 0 20px #0005}
+.atas{display:flex;justify-content:space-between;align-items:center}
+details{border-bottom:1px solid var(--garis);padding:6px 0}
+summary{font-weight:700;padding:10px 0;cursor:pointer}
+details details{border:0;padding-left:8px}details details summary{font-weight:600;font-size:14px}
+ol{padding-left:20px;font-size:14px;line-height:1.6}
+.opsi{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.opsi button{background:var(--lunak);color:var(--teks);font-size:13px;padding:9px 12px}.opsi button.aktif{background:var(--utama);color:#fff}
+video{width:100%;border-radius:12px;background:#000;aspect-ratio:3/4;object-fit:cover}
+#hasilScan{text-align:center;font-weight:700;font-size:18px;padding:12px;border-radius:10px;margin-top:8px}
 #hasilScan.ok{background:#dcfce7;color:#166534}#hasilScan.salah{background:#fee2e2;color:#991b1b}
-#cetak{padding:12px;background:#fff}
+#cetak{padding:12px;background:#fff;color:#000}
 #kartuQR{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
 .qr{border:1px dashed #6b7280;text-align:center;padding:10px;break-inside:avoid;font-size:13px}
 .qr svg{width:100%;max-width:170px;height:auto}
-body.memindai #fGuru,body.memindai main>.tab,body.memindai #contoh{display:none}
-body.mencetak header,body.mencetak main,body.mencetak .bawah{display:none}
-@media print{.tanpaCetak,#pesan{display:none!important}body{background:#fff;padding:0}#kartuQR{grid-template-columns:repeat(3,1fr)}}
+.qr img{width:36px;height:36px;object-fit:contain}
+body.memindai #fGuru,body.memindai main>.tab,body.memindai #contoh,body.memindai #bMenu{display:none}
+body.mencetak header,body.mencetak .bilah,body.mencetak main,body.mencetak .bawah{display:none}
+@media print{.tanpaCetak,#pesan,#laci,#tirai{display:none!important}body{background:#fff;padding:0}#kartuQR{grid-template-columns:repeat(3,1fr)}}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
-<header><h1>Absensi Kelas 5</h1><p>SD Negeri 024 Galang</p></header>
+<header>
+  <img src="logo.png" alt="Logo sekolah">
+  <div><h1 data-t="judul">ABSENSI KELAS 5</h1><p>SD Negeri 024 Galang</p></div>
+  <button type="button" id="bMenu" aria-expanded="false" aria-label="Menu">&#9776;</button>
+</header>
+<div class="bilah">
+  <span id="hariTanggal"></span>
+  <span id="jamDigital"></span>
+  <svg id="jamAnalog" viewBox="0 0 40 40" fill="none" aria-hidden="true"><circle cx="20" cy="20" r="18.5" stroke-width="1.5"/><g stroke-width="1"><path d="M20 3.5v3" transform="rotate(0 20 20)"/><path d="M20 3.5v3" transform="rotate(30 20 20)"/><path d="M20 3.5v3" transform="rotate(60 20 20)"/><path d="M20 3.5v3" transform="rotate(90 20 20)"/><path d="M20 3.5v3" transform="rotate(120 20 20)"/><path d="M20 3.5v3" transform="rotate(150 20 20)"/><path d="M20 3.5v3" transform="rotate(180 20 20)"/><path d="M20 3.5v3" transform="rotate(210 20 20)"/><path d="M20 3.5v3" transform="rotate(240 20 20)"/><path d="M20 3.5v3" transform="rotate(270 20 20)"/><path d="M20 3.5v3" transform="rotate(300 20 20)"/><path d="M20 3.5v3" transform="rotate(330 20 20)"/></g><path id="jJam" d="M20 20V11" stroke-width="2.6"/><path id="jMenit" d="M20 20V7" stroke-width="1.8"/><path id="jDetik" d="M20 23V6" stroke="#ef4444" stroke-width=".9"/></svg>
+</div>
+<div id="tirai" hidden></div>
+<aside id="laci" hidden>
+  <div class="atas"><b data-t="menu">Menu</b><button type="button" class="abu" id="bTutupMenu" data-t="tutup">Tutup</button></div>
+  <details><summary>&#9881;&#65039; <span data-t="setting"></span></summary>
+    <label data-t="bahasa"></label><div class="opsi"><button type="button" data-atur="bahasa" data-nilai="id">Bahasa Indonesia</button><button type="button" data-atur="bahasa" data-nilai="en">English</button></div>
+    <label data-t="tema"></label><div class="opsi"><button type="button" data-atur="tema" data-nilai="merah" data-t="merah"></button><button type="button" data-atur="tema" data-nilai="biru" data-t="biru"></button><button type="button" data-atur="tema" data-nilai="hijau" data-t="hijau"></button><button type="button" data-atur="tema" data-nilai="ungu" data-t="ungu"></button><button type="button" data-atur="tema" data-nilai="gelap" data-t="gelap"></button></div>
+    <label data-t="jam"></label><div class="opsi"><button type="button" data-atur="jam" data-nilai="digital" data-t="digital"></button><button type="button" data-atur="jam" data-nilai="analog" data-t="analog"></button><button type="button" data-atur="jam" data-nilai="keduanya" data-t="keduanya"></button></div>
+  </details>
+  <details><summary>&#10067; <span data-t="bantuan"></span></summary>
+    <details><summary data-t="loginJudul"></summary><ol data-daftar="login"></ol></details>
+    <details><summary data-t="qrJudul"></summary><ol data-daftar="qr"></ol></details>
+  </details>
+  <details><summary>&#8505;&#65039; <span data-t="tentang"></span></summary>
+    <p><b>Absensi Kelas 5</b><br>SD Negeri 024 Galang</p><p data-t="dibuat">Dibuat oleh Mr. Xnaini</p>
+  </details>
+</aside>
 <main>
-  <div id="contoh" class="kartu contoh" hidden>MODE CONTOH: nama siswa rekaan, data belum masuk Spreadsheet. Sandi: <b>contoh</b> · Kode orang tua: <b>CONTOH01</b>. Untuk uji scan, buka Cetak kartu QR.</div>
-  <div class="tab"><button id="tGuru" class="aktif">Guru</button><button id="tOrtu">Orang Tua</button></div>
+  <div id="contoh" class="kartu contoh" data-t="contoh" hidden></div>
+  <div class="tab"><button id="tGuru" class="aktif" data-t="guru">Guru</button><button id="tOrtu" data-t="ortu">Orang Tua</button></div>
 
   <section id="guru">
     <form id="fGuru" class="kartu">
-      <label>Pilih kelas</label>
-      <div class="tab"><button type="button" data-kelas="5A">Kelas 5A</button><button type="button" data-kelas="5B">Kelas 5B</button></div>
-      <label for="nama">Nama guru</label><input id="nama" required maxlength="50">
-      <label for="sandi">Kata sandi</label><input id="sandi" type="password" required autocomplete="current-password">
-      <label for="tanggal">Tanggal</label><input id="tanggal" type="date" required>
-      <button class="lebar">Buka daftar siswa</button>
+      <label data-t="pilihKelas"></label>
+      <div class="tab"><button type="button" data-kelas="5A"><span data-t="kelas">Kelas</span> 5A</button><button type="button" data-kelas="5B"><span data-t="kelas">Kelas</span> 5B</button></div>
+      <label for="nama" data-t="namaGuru"></label><input id="nama" required maxlength="50">
+      <label for="sandi" data-t="sandi"></label><input id="sandi" type="password" required autocomplete="current-password">
+      <label for="tanggal" data-t="tanggal"></label><input id="tanggal" type="date" required>
+      <button class="lebar" data-t="buka">Buka daftar siswa</button>
     </form>
     <div id="menu" class="kartu" hidden>
       <b id="judul"></b>
-      <button type="button" class="lebar" id="bScan">Mulai scan QR</button>
-      <button type="button" class="lebar abu" id="bKartu">Cetak kartu QR</button>
+      <button type="button" class="lebar" id="bScan" data-t="mulaiScan">Mulai scan QR</button>
+      <button type="button" class="lebar abu" id="bKartu" data-t="cetakQR">Cetak kartu QR</button>
     </div>
     <div id="pemindai" class="kartu" hidden>
       <video id="video" playsinline muted></video>
-      <p id="hasilScan" role="status">Arahkan kartu QR ke kamera</p>
-      <button type="button" class="lebar abu" id="bBalik">Ganti kamera</button>
-      <button type="button" class="lebar" id="bSelesai">Selesai scan</button>
+      <p id="hasilScan" role="status" data-t="arahkan">Arahkan kartu QR ke kamera</p>
+      <button type="button" class="lebar abu" id="bBalik" data-t="ganti">Ganti kamera</button>
+      <button type="button" class="lebar" id="bSelesai" data-t="selesai">Selesai scan</button>
     </div>
     <div id="daftar"></div>
   </section>
 
   <section id="ortu" hidden>
     <form id="fOrtu" class="kartu">
-      <label for="kode">Kode anak (dari wali kelas)</label><input id="kode" required autocapitalize="characters">
-      <button class="lebar">Lihat kehadiran</button>
+      <label for="kode" data-t="kodeAnak"></label><input id="kode" required autocapitalize="characters">
+      <button class="lebar" data-t="lihat">Lihat kehadiran</button>
     </form>
     <div id="hasil"></div>
   </section>
 </main>
-<div class="bawah" id="bawah" hidden><button id="simpan">Simpan absensi</button></div>
-<section id="cetak" hidden><p class="tanpaCetak"><button type="button" id="bPrint">Cetak</button> <button type="button" id="bTutup" class="abu">Kembali</button></p><div id="kartuQR"></div></section>
+<div class="bawah" id="bawah" hidden><button id="simpan" data-t="simpan">Simpan absensi</button></div>
+<section id="cetak" hidden><p class="tanpaCetak"><button type="button" id="bPrint" data-t="cetak">Cetak</button> <button type="button" id="bTutup" class="abu" data-t="kembali">Kembali</button></p><div id="kartuQR"></div></section>
 <div id="pesan" role="status"></div>
-<script src="lib/jsQR.js"></script>
-<script src="lib/qrcode.js"></script>
+<script src="jsQR.js"></script>
+<script src="qrcode.js"></script>
 <script src="config.js"></script>
+<script src="ui.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
