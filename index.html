@@ -45,6 +45,8 @@ button:disabled{opacity:.5}
 #pesan{position:fixed;top:10px;left:16px;right:16px;background:#111827;color:#fff;padding:12px;border-radius:10px;text-align:center;display:none;z-index:9}
 .contoh{background:#fef3c7;color:#78350f;border:1px solid #f59e0b;font-size:13px}
 button.abu{background:var(--lunak);color:var(--teks)}
+#panelTambah{position:fixed;inset:0;background:var(--latar);z-index:4;overflow-y:auto}
+.tombol.abu{background:var(--lunak);color:var(--teks);text-align:center}
 #tirai{position:fixed;inset:0;background:#0008;z-index:5}
 #laci{position:fixed;top:0;right:0;bottom:0;width:min(320px,88vw);background:var(--kartu);color:var(--teks);z-index:6;overflow-y:auto;padding:16px;box-shadow:-4px 0 20px #0005}
 .atas{display:flex;justify-content:space-between;align-items:center}
@@ -63,7 +65,7 @@ video{width:100%;border-radius:12px;background:#000;aspect-ratio:3/4;object-fit:
 .qr svg{width:100%;max-width:170px;height:auto}
 .qr img{width:36px;height:36px;object-fit:contain}
 body.memindai #fGuru,body.memindai main>.tab,body.memindai #contoh,body.memindai #bMenu{display:none}
-body.mencetak header,body.mencetak .bilah,body.mencetak main,body.mencetak .bawah{display:none}
+body.mencetak #panelTambah,body.mencetak header,body.mencetak .bilah,body.mencetak main,body.mencetak .bawah{display:none}
 @media print{.tanpaCetak,#pesan,#laci,#tirai{display:none!important}body{background:#fff;padding:0}#kartuQR{grid-template-columns:repeat(3,1fr)}}
 [hidden]{display:none!important}
 </style>
@@ -80,8 +82,20 @@ body.mencetak header,body.mencetak .bilah,body.mencetak main,body.mencetak .bawa
   <svg id="jamAnalog" viewBox="0 0 40 40" fill="none" aria-hidden="true"><circle cx="20" cy="20" r="18.5" stroke-width="1.5"/><g stroke-width="1"><path d="M20 3.5v3" transform="rotate(0 20 20)"/><path d="M20 3.5v3" transform="rotate(30 20 20)"/><path d="M20 3.5v3" transform="rotate(60 20 20)"/><path d="M20 3.5v3" transform="rotate(90 20 20)"/><path d="M20 3.5v3" transform="rotate(120 20 20)"/><path d="M20 3.5v3" transform="rotate(150 20 20)"/><path d="M20 3.5v3" transform="rotate(180 20 20)"/><path d="M20 3.5v3" transform="rotate(210 20 20)"/><path d="M20 3.5v3" transform="rotate(240 20 20)"/><path d="M20 3.5v3" transform="rotate(270 20 20)"/><path d="M20 3.5v3" transform="rotate(300 20 20)"/><path d="M20 3.5v3" transform="rotate(330 20 20)"/></g><path id="jJam" d="M20 20V11" stroke-width="2.6"/><path id="jMenit" d="M20 20V7" stroke-width="1.8"/><path id="jDetik" d="M20 23V6" stroke="#ef4444" stroke-width=".9"/></svg>
 </div>
 <div id="tirai" hidden></div>
+<div id="panelTambah" hidden><main>
+  <form id="fTambah" class="kartu">
+    <div class="atas"><b data-t="tambah">Tambah Siswa</b><button type="button" class="abu" id="bTutupTambah" data-t="tutup">Tutup</button></div>
+    <p class="kecil" data-t="petunjuk"></p>
+    <a class="tombol lebar abu" href="contoh_siswa.xlsx" download data-t="unduh"></a>
+    <label for="sandiTambah" data-t="sandi"></label><input id="sandiTambah" type="password" required autocomplete="current-password">
+    <label for="fileSiswa" data-t="pilihFile"></label><input id="fileSiswa" type="file" accept=".xlsx,.csv">
+    <div id="pratinjau"></div>
+    <button class="lebar" id="bUnggah" data-t="unggah" disabled></button>
+  </form>
+</main></div>
 <aside id="laci" hidden>
   <div class="atas"><b data-t="menu">Menu</b><button type="button" class="abu" id="bTutupMenu" data-t="tutup">Tutup</button></div>
+  <button type="button" class="lebar" id="bTambah">&#10133; <span data-t="tambah">Tambah Siswa</span></button>
   <details><summary>&#9881;&#65039; <span data-t="setting"></span></summary>
     <label data-t="bahasa"></label><div class="opsi"><button type="button" data-atur="bahasa" data-nilai="id">Bahasa Indonesia</button><button type="button" data-atur="bahasa" data-nilai="en">English</button></div>
     <label data-t="tema"></label><div class="opsi"><button type="button" data-atur="tema" data-nilai="merah" data-t="merah"></button><button type="button" data-atur="tema" data-nilai="biru" data-t="biru"></button><button type="button" data-atur="tema" data-nilai="hijau" data-t="hijau"></button><button type="button" data-atur="tema" data-nilai="ungu" data-t="ungu"></button><button type="button" data-atur="tema" data-nilai="gelap" data-t="gelap"></button></div>
@@ -138,5 +152,6 @@ body.mencetak header,body.mencetak .bilah,body.mencetak main,body.mencetak .bawa
 <script src="config.js"></script>
 <script src="ui.js"></script>
 <script src="app.js"></script>
+<script src="siswa.js"></script>
 </body>
 </html>

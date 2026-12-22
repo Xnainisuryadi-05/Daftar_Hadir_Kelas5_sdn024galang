@@ -37,6 +37,11 @@ function contoh(q) {
     return { nama: s.nama, kelas: s.kelas, riwayat };
   }
   if (q.sandi !== 'contoh') throw new Error('Kata sandi salah');
+  if (q.aksi === 'tambah') {
+    const baru = q.siswa.filter(s => !contohSiswa.some(x => x.nis === s.nis));
+    baru.forEach(s => contohSiswa.push({ ...s, hp: '', kode: 'CONTOHX' + contohSiswa.length, qr: 'DEMO-' + s.nis }));
+    return { tambah: baru.length, lewati: q.siswa.length - baru.length };
+  }
   if (q.aksi === 'simpan') {
     const hari = memori[q.tanggal] ||= {};
     q.data.forEach(d => hari[d.nis] = { status: d.status, ket: d.ket });
