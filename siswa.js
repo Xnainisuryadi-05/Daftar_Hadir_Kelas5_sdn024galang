@@ -1,18 +1,39 @@
 /* Menu Tambah Siswa: unggah file Excel (.xlsx) atau CSV */
 Object.assign(TEKS.id, {
   tambah: 'Tambah Siswa', unduh: 'Unduh contoh format Excel', pilihFile: 'Pilih file (.xlsx atau .csv)', unggah: 'Simpan ke Spreadsheet',
-  petunjuk: 'Isi contoh format, satu baris per siswa. Kolom wajib: NIS, Nama Siswa, Kelas (5A/5B).',
-  siap: '{0} siswa siap disimpan, {1} baris bermasalah', baris: 'Baris {0}: {1}', eWajib: 'NIS atau nama kosong', eKelas: 'kelas harus 5A atau 5B', eDobel: 'NIS dobel di file',
+  petunjuk: 'Isi contoh format, satu baris per siswa. Kolom wajib: NIS, Nama Siswa, Kelas (1A-6B).',
+  siap: '{0} siswa siap disimpan, {1} baris bermasalah', baris: 'Baris {0}: {1}', eWajib: 'NIS atau nama kosong', eKelas: 'kelas harus 1A sampai 6B', eDobel: 'NIS dobel di file',
   eFile: 'File tidak bisa dibaca. Pakai format .xlsx atau .csv.', eJudul: 'Judul kolom NIS, Nama Siswa, dan Kelas tidak ditemukan.', eBanyak: 'Maksimal 200 siswa per file.',
   hasilTambah: '{0} siswa ditambahkan. {1} dilewati karena NIS sudah ada.', versiLama: 'Perbarui Code.gs di Apps Script, lalu terbitkan New version.'
 });
 Object.assign(TEKS.en, {
   tambah: 'Add Students', unduh: 'Download the Excel template', pilihFile: 'Choose a file (.xlsx or .csv)', unggah: 'Save to Spreadsheet',
-  petunjuk: 'Fill in the template, one row per student. Required columns: NIS, Nama Siswa, Kelas (5A/5B).',
-  siap: '{0} students ready to save, {1} rows with problems', baris: 'Row {0}: {1}', eWajib: 'NIS or name is empty', eKelas: 'class must be 5A or 5B', eDobel: 'duplicate NIS in the file',
+  petunjuk: 'Fill in the template, one row per student. Required columns: NIS, Nama Siswa, Kelas (1A-6B).',
+  siap: '{0} students ready to save, {1} rows with problems', baris: 'Row {0}: {1}', eWajib: 'NIS or name is empty', eKelas: 'class must be 1A to 6B', eDobel: 'duplicate NIS in the file',
   eFile: 'Cannot read the file. Use .xlsx or .csv.', eJudul: 'Column headings NIS, Nama Siswa, and Kelas were not found.', eBanyak: 'At most 200 students per file.',
   hasilTambah: '{0} students added. {1} skipped because the NIS already exists.', versiLama: 'Update Code.gs in Apps Script, then deploy a New version.'
 });
+
+Object.assign(TEKS.id, { gantiSandi: 'Ganti Kata Sandi', sandiLama: 'Kata sandi lama', sandiBaru: 'Kata sandi baru (minimal 8 karakter)', sandiUlang: 'Ulangi kata sandi baru',
+  sandiCatatan: 'Kata sandi ini dipakai semua guru. Beritahu guru lain setelah diganti.', simpanSandi: 'Simpan kata sandi baru', beda: 'Kata sandi baru tidak sama', sandiOk: 'Kata sandi berhasil diganti. Masuk lagi dengan sandi baru.', sandiPendek: 'Kata sandi baru minimal 8 karakter' });
+Object.assign(TEKS.en, { gantiSandi: 'Change Password', sandiLama: 'Current password', sandiBaru: 'New password (at least 8 characters)', sandiUlang: 'Repeat new password',
+  sandiCatatan: 'All teachers share this password. Tell them after changing it.', simpanSandi: 'Save new password', beda: 'New passwords do not match', sandiOk: 'Password changed. Log in again with the new password.', sandiPendek: 'New password must be at least 8 characters' });
+
+$('bSandi').onclick = () => { bukaMenu(false); $('fSandi').reset(); $('panelSandi').hidden = false; };
+$('bTutupSandi').onclick = () => $('panelSandi').hidden = true;
+$('fSandi').onsubmit = async e => {
+  e.preventDefault();
+  const baru = $('sandiBaru').value;
+  if (baru.length < 8) return pesan(t('sandiPendek'));
+  if (baru !== $('sandiUlang').value) return pesan(t('beda'));
+  const tombol = e.submitter; tombol.disabled = true;
+  try {
+    await api({ aksi: 'gantisandi', sandi: $('sandiLama').value, baru });
+    $('fSandi').reset(); $('sandi').value = ''; $('panelSandi').hidden = true;
+    pesan(t('sandiOk'));
+  } catch (err) { pesan(terjemah(err.message)); }
+  tombol.disabled = false;
+};
 
 let calon = [];
 
@@ -89,7 +110,7 @@ function susun(tabel) {
     const s = Object.fromEntries(Object.entries(k).map(([n, j]) => [n, bersih(r[j])]));
     s.kelas = s.kelas.replace(/\s/g, '').toUpperCase();
     if (s.hp.startsWith('8')) s.hp = '0' + s.hp; // Excel sering menghapus angka 0 di depan
-    const e = !s.nis || !s.nama ? 'eWajib' : !['5A', '5B'].includes(s.kelas) ? 'eKelas' : ada.has(s.nis) ? 'eDobel' : '';
+    const e = !s.nis || !s.nama ? 'eWajib' : !KELAS_SAH.includes(s.kelas) ? 'eKelas' : ada.has(s.nis) ? 'eDobel' : '';
     if (e) salah.push({ nomor: i + 1, e }); else { ada.add(s.nis); sah.push(s); }
   });
   if (sah.length > 200) throw new Error(t('eBanyak'));

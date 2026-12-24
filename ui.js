@@ -1,10 +1,11 @@
+const KELAS_SAH = ['1A', '1B', '2A', '2B', '3A', '3B', '4A', '4B', '5A', '5B', '6A', '6B'];
 /* Menu, bahasa, tema, dan jam */
 const simpanLokal = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 const bacaLokal = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
 
 const TEKS = {
   id: {
-    judul: 'ABSENSI KELAS 5', contoh: 'MODE CONTOH: nama siswa rekaan, data belum masuk Spreadsheet. Sandi: contoh · Kode orang tua: CONTOH01. Untuk uji scan, buka Cetak kartu QR.',
+    judul: 'ABSENSI SISWA', contoh: 'MODE CONTOH: nama siswa rekaan, data belum masuk Spreadsheet. Sandi: contoh · Kode orang tua: CONTOH01. Untuk uji scan, buka Cetak kartu QR.',
     guru: 'Guru', ortu: 'Orang Tua', pilihKelas: 'Pilih kelas', kelas: 'Kelas', namaGuru: 'Nama guru', sandi: 'Kata sandi', tanggal: 'Tanggal', buka: 'Buka daftar siswa',
     mulaiScan: 'Mulai scan QR', cetakQR: 'Cetak kartu QR', arahkan: 'Arahkan kartu QR ke kamera', ganti: 'Ganti kamera', selesai: 'Selesai scan',
     kodeAnak: 'Kode anak (dari wali kelas)', lihat: 'Lihat kehadiran', simpan: 'Simpan absensi', cetak: 'Cetak', kembali: 'Kembali',
@@ -17,11 +18,11 @@ const TEKS = {
     menu: 'Menu', tutup: 'Tutup', setting: 'Pengaturan', bahasa: 'Bahasa', tema: 'Tema / tampilan', jam: 'Jam di bilah atas',
     merah: 'Merah', biru: 'Biru', hijau: 'Hijau', ungu: 'Ungu', gelap: 'Gelap', digital: 'Digital', analog: 'Analog', keduanya: 'Keduanya',
     bantuan: 'Bantuan', loginJudul: 'Cara login', qrJudul: 'Cara cetak kode QR siswa', tentang: 'Tentang', dibuat: 'Dibuat oleh Mr. Xnaini',
-    login: ['Guru: pilih tab Guru, lalu Kelas 5A atau 5B.', 'Isi nama guru, kata sandi, dan tanggal.', 'Tekan Buka daftar siswa.', 'Orang tua: pilih tab Orang Tua, isi kode anak dari wali kelas, lalu tekan Lihat kehadiran.'],
+    login: ['Guru: pilih tab Guru, lalu kelasnya (1A sampai 6B).', 'Isi nama guru, kata sandi, dan tanggal.', 'Tekan Buka daftar siswa.', 'Orang tua: pilih tab Orang Tua, isi kode anak dari wali kelas, lalu tekan Lihat kehadiran.'],
     qr: ['Login sebagai guru dan pilih kelasnya.', 'Tekan Buka daftar siswa.', 'Tekan Cetak kartu QR.', 'Tekan Cetak, lalu pilih printer atau Simpan sebagai PDF.', 'Gunting dan laminating, satu kartu untuk tiap siswa.']
   },
   en: {
-    judul: 'GRADE 5 ATTENDANCE', contoh: 'DEMO MODE: made-up student names, nothing is saved to the Spreadsheet. Password: contoh · Parent code: CONTOH01. To test scanning, open Print QR cards.',
+    judul: 'STUDENT ATTENDANCE', contoh: 'DEMO MODE: made-up student names, nothing is saved to the Spreadsheet. Password: contoh · Parent code: CONTOH01. To test scanning, open Print QR cards.',
     guru: 'Teacher', ortu: 'Parent', pilihKelas: 'Choose class', kelas: 'Class', namaGuru: 'Teacher name', sandi: 'Password', tanggal: 'Date', buka: 'Open student list',
     mulaiScan: 'Start QR scan', cetakQR: 'Print QR cards', arahkan: 'Point the QR card at the camera', ganti: 'Switch camera', selesai: 'Finish scanning',
     kodeAnak: 'Child code (from homeroom teacher)', lihat: 'View attendance', simpan: 'Save attendance', cetak: 'Print', kembali: 'Back',
@@ -34,7 +35,7 @@ const TEKS = {
     menu: 'Menu', tutup: 'Close', setting: 'Settings', bahasa: 'Language', tema: 'Theme / appearance', jam: 'Clock in the top bar',
     merah: 'Red', biru: 'Blue', hijau: 'Green', ungu: 'Purple', gelap: 'Dark', digital: 'Digital', analog: 'Analog', keduanya: 'Both',
     bantuan: 'Help', loginJudul: 'How to log in', qrJudul: 'How to print student QR codes', tentang: 'About', dibuat: 'Made by Mr. Xnaini',
-    login: ['Teacher: choose the Teacher tab, then Class 5A or 5B.', 'Enter your name, password, and the date.', 'Tap Open student list.', 'Parent: choose the Parent tab, enter the child code from the homeroom teacher, then tap View attendance.'],
+    login: ['Teacher: choose the Teacher tab, then the class (1A to 6B).', 'Enter your name, password, and the date.', 'Tap Open student list.', 'Parent: choose the Parent tab, enter the child code from the homeroom teacher, then tap View attendance.'],
     qr: ['Log in as a teacher and choose the class.', 'Tap Open student list.', 'Tap Print QR cards.', 'Tap Print, then choose a printer or Save as PDF.', 'Cut and laminate, one card per student.']
   }
 };
@@ -49,7 +50,7 @@ const t = (k, ...v) => String(TEKS[atur.bahasa][k] ?? k).replace(/\{(\d)\}/g, (_
 function terjemah(p) {
   const k = ['salahSandi', 'salahKode', 'salahKartu'].find(x => TEKS.id[x] === p);
   if (k) return t(k);
-  const m = String(p).match(/^(.*) bukan siswa kelas (5[AB])$/);
+  const m = String(p).match(/^(.*) bukan siswa kelas ([1-6][AB])$/);
   return m ? t('bukanKelas', m[1], m[2]) : p;
 }
 

@@ -1,6 +1,6 @@
 {
-  "id": "/", "name": "Absensi Kelas 5 SDN 024 Galang", "short_name": "Absen Kelas 5",
-  "description": "Absensi siswa kelas 5 dan pantauan orang tua",
+  "id": "/", "name": "Absensi SDN 024 Galang", "short_name": "Absensi SDN 024",
+  "description": "Absensi siswa kelas 1 sampai 6 dan pantauan orang tua",
   "lang": "id", "start_url": "./", "scope": "./", "display": "standalone", "orientation": "portrait",
   "background_color": "#f6f4f2", "theme_color": "#0b4f9c",
   "icons": [

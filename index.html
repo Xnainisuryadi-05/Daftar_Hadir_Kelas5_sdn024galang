@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b4f9c">
-<title>Absensi Kelas 5 - SDN 024 Galang</title>
+<title>Absensi Siswa - SDN 024 Galang</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <style>
@@ -45,6 +45,9 @@ button:disabled{opacity:.5}
 #pesan{position:fixed;top:10px;left:16px;right:16px;background:#111827;color:#fff;padding:12px;border-radius:10px;text-align:center;display:none;z-index:9}
 .contoh{background:#fef3c7;color:#78350f;border:1px solid #f59e0b;font-size:13px}
 button.abu{background:var(--lunak);color:var(--teks)}
+.kelasGrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.kelasGrid button{background:var(--lunak);color:var(--teks);padding:10px 0}.kelasGrid button.aktif{background:var(--utama);color:#fff}
+#panelSandi{position:fixed;inset:0;background:var(--latar);z-index:4;overflow-y:auto}
 #panelTambah{position:fixed;inset:0;background:var(--latar);z-index:4;overflow-y:auto}
 .tombol.abu{background:var(--lunak);color:var(--teks);text-align:center}
 #tirai{position:fixed;inset:0;background:#0008;z-index:5}
@@ -65,7 +68,7 @@ video{width:100%;border-radius:12px;background:#000;aspect-ratio:3/4;object-fit:
 .qr svg{width:100%;max-width:170px;height:auto}
 .qr img{width:36px;height:36px;object-fit:contain}
 body.memindai #fGuru,body.memindai main>.tab,body.memindai #contoh,body.memindai #bMenu{display:none}
-body.mencetak #panelTambah,body.mencetak header,body.mencetak .bilah,body.mencetak main,body.mencetak .bawah{display:none}
+body.mencetak #panelTambah,body.mencetak #panelSandi,body.mencetak header,body.mencetak .bilah,body.mencetak main,body.mencetak .bawah{display:none}
 @media print{.tanpaCetak,#pesan,#laci,#tirai{display:none!important}body{background:#fff;padding:0}#kartuQR{grid-template-columns:repeat(3,1fr)}}
 [hidden]{display:none!important}
 </style>
@@ -73,7 +76,7 @@ body.mencetak #panelTambah,body.mencetak header,body.mencetak .bilah,body.mencet
 <body>
 <header>
   <img src="logo.png" alt="Logo sekolah">
-  <div><h1 data-t="judul">ABSENSI KELAS 5</h1><p>SD Negeri 024 Galang</p></div>
+  <div><h1 data-t="judul">ABSENSI SISWA</h1><p>SD Negeri 024 Galang</p></div>
   <button type="button" id="bMenu" aria-expanded="false" aria-label="Menu">&#9776;</button>
 </header>
 <div class="bilah">
@@ -82,6 +85,16 @@ body.mencetak #panelTambah,body.mencetak header,body.mencetak .bilah,body.mencet
   <svg id="jamAnalog" viewBox="0 0 40 40" fill="none" aria-hidden="true"><circle cx="20" cy="20" r="18.5" stroke-width="1.5"/><g stroke-width="1"><path d="M20 3.5v3" transform="rotate(0 20 20)"/><path d="M20 3.5v3" transform="rotate(30 20 20)"/><path d="M20 3.5v3" transform="rotate(60 20 20)"/><path d="M20 3.5v3" transform="rotate(90 20 20)"/><path d="M20 3.5v3" transform="rotate(120 20 20)"/><path d="M20 3.5v3" transform="rotate(150 20 20)"/><path d="M20 3.5v3" transform="rotate(180 20 20)"/><path d="M20 3.5v3" transform="rotate(210 20 20)"/><path d="M20 3.5v3" transform="rotate(240 20 20)"/><path d="M20 3.5v3" transform="rotate(270 20 20)"/><path d="M20 3.5v3" transform="rotate(300 20 20)"/><path d="M20 3.5v3" transform="rotate(330 20 20)"/></g><path id="jJam" d="M20 20V11" stroke-width="2.6"/><path id="jMenit" d="M20 20V7" stroke-width="1.8"/><path id="jDetik" d="M20 23V6" stroke="#ef4444" stroke-width=".9"/></svg>
 </div>
 <div id="tirai" hidden></div>
+<div id="panelSandi" class="panelPenuh" hidden><main>
+  <form id="fSandi" class="kartu">
+    <div class="atas"><b data-t="gantiSandi">Ganti Kata Sandi</b><button type="button" class="abu" id="bTutupSandi" data-t="tutup">Tutup</button></div>
+    <label for="sandiLama" data-t="sandiLama"></label><input id="sandiLama" type="password" required autocomplete="current-password">
+    <label for="sandiBaru" data-t="sandiBaru"></label><input id="sandiBaru" type="password" required minlength="8" autocomplete="new-password">
+    <label for="sandiUlang" data-t="sandiUlang"></label><input id="sandiUlang" type="password" required minlength="8" autocomplete="new-password">
+    <p class="kecil" data-t="sandiCatatan"></p>
+    <button class="lebar" data-t="simpanSandi"></button>
+  </form>
+</main></div>
 <div id="panelTambah" hidden><main>
   <form id="fTambah" class="kartu">
     <div class="atas"><b data-t="tambah">Tambah Siswa</b><button type="button" class="abu" id="bTutupTambah" data-t="tutup">Tutup</button></div>
@@ -96,6 +109,7 @@ body.mencetak #panelTambah,body.mencetak header,body.mencetak .bilah,body.mencet
 <aside id="laci" hidden>
   <div class="atas"><b data-t="menu">Menu</b><button type="button" class="abu" id="bTutupMenu" data-t="tutup">Tutup</button></div>
   <button type="button" class="lebar" id="bTambah">&#10133; <span data-t="tambah">Tambah Siswa</span></button>
+  <button type="button" class="lebar abu" id="bSandi">&#128274; <span data-t="gantiSandi">Ganti Kata Sandi</span></button>
   <details><summary>&#9881;&#65039; <span data-t="setting"></span></summary>
     <label data-t="bahasa"></label><div class="opsi"><button type="button" data-atur="bahasa" data-nilai="id">Bahasa Indonesia</button><button type="button" data-atur="bahasa" data-nilai="en">English</button></div>
     <label data-t="tema"></label><div class="opsi"><button type="button" data-atur="tema" data-nilai="merah" data-t="merah"></button><button type="button" data-atur="tema" data-nilai="biru" data-t="biru"></button><button type="button" data-atur="tema" data-nilai="hijau" data-t="hijau"></button><button type="button" data-atur="tema" data-nilai="ungu" data-t="ungu"></button><button type="button" data-atur="tema" data-nilai="gelap" data-t="gelap"></button></div>
@@ -106,7 +120,7 @@ body.mencetak #panelTambah,body.mencetak header,body.mencetak .bilah,body.mencet
     <details><summary data-t="qrJudul"></summary><ol data-daftar="qr"></ol></details>
   </details>
   <details><summary>&#8505;&#65039; <span data-t="tentang"></span></summary>
-    <p><b>Absensi Kelas 5</b><br>SD Negeri 024 Galang</p><p data-t="dibuat">Dibuat oleh Mr. Xnaini</p>
+    <p><b>Absensi Siswa</b><br>SD Negeri 024 Galang</p><p data-t="dibuat">Dibuat oleh Mr. Xnaini</p>
   </details>
 </aside>
 <main>
@@ -116,7 +130,7 @@ body.mencetak #panelTambah,body.mencetak header,body.mencetak .bilah,body.mencet
   <section id="guru">
     <form id="fGuru" class="kartu">
       <label data-t="pilihKelas"></label>
-      <div class="tab"><button type="button" data-kelas="5A"><span data-t="kelas">Kelas</span> 5A</button><button type="button" data-kelas="5B"><span data-t="kelas">Kelas</span> 5B</button></div>
+      <div class="kelasGrid"><button type="button" data-kelas="1A">1A</button><button type="button" data-kelas="1B">1B</button><button type="button" data-kelas="2A">2A</button><button type="button" data-kelas="2B">2B</button><button type="button" data-kelas="3A">3A</button><button type="button" data-kelas="3B">3B</button><button type="button" data-kelas="4A">4A</button><button type="button" data-kelas="4B">4B</button><button type="button" data-kelas="5A">5A</button><button type="button" data-kelas="5B">5B</button><button type="button" data-kelas="6A">6A</button><button type="button" data-kelas="6B">6B</button></div>
       <label for="nama" data-t="namaGuru"></label><input id="nama" required maxlength="50">
       <label for="sandi" data-t="sandi"></label><input id="sandi" type="password" required autocomplete="current-password">
       <label for="tanggal" data-t="tanggal"></label><input id="tanggal" type="date" required>

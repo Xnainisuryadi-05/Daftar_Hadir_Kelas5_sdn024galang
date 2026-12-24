@@ -24,9 +24,9 @@ async function api(data) {
 
 /* ---------- Mode contoh ---------- */
 const memori = {};
-const contohSiswa = ['5A', '5B'].flatMap((k, n) => [1, 2, 3, 4].map(i => ({
+const contohSiswa = KELAS_SAH.flatMap(k => [1, 2, 3, 4].map(i => ({
   kelas: k, nis: k + i, nama: `Siswa Contoh ${k}-${i}`, ortu: 'Orang Tua', hp: '',
-  kode: `CONTOH${n ? 'B' : '0'}${i}`, qr: `DEMO-${k}-${i}`
+  kode: k === '5A' ? `CONTOH0${i}` : `CONTOH${k}${i}`, qr: `DEMO-${k}-${i}`
 })));
 function contoh(q) {
   if (q.aksi === 'ortu') {
@@ -37,6 +37,7 @@ function contoh(q) {
     return { nama: s.nama, kelas: s.kelas, riwayat };
   }
   if (q.sandi !== 'contoh') throw new Error('Kata sandi salah');
+  if (q.aksi === 'gantisandi') throw new Error('Mode contoh: kata sandi tidak bisa diubah');
   if (q.aksi === 'tambah') {
     const baru = q.siswa.filter(s => !contohSiswa.some(x => x.nis === s.nis));
     baru.forEach(s => contohSiswa.push({ ...s, hp: '', kode: 'CONTOHX' + contohSiswa.length, qr: 'DEMO-' + s.nis }));
@@ -93,7 +94,7 @@ addEventListener('bahasa', () => {
   gambarAnak();
 });
 
-let kelas = bacaLokal('kelas') === '5B' ? '5B' : '5A';
+let kelas = KELAS_SAH.includes(bacaLokal('kelas')) ? bacaLokal('kelas') : '5A';
 function pilihKelas(k) {
   if (k !== kelas && berubah && !confirm(t('gantiKelas'))) return;
   if (k !== kelas) { siswa = []; sesi = null; berubah = false; tutupKamera(); $('daftar').innerHTML = ''; $('menu').hidden = $('bawah').hidden = true; }

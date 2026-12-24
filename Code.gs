@@ -1,9 +1,9 @@
 /**
- * ABSENSI KELAS 5 - SD NEGERI 024 GALANG
+ * ABSENSI SISWA KELAS 1-6 - SD NEGERI 024 GALANG
  * Tempel di Google Spreadsheet: Ekstensi > Apps Script.
  */
 const TZ = 'Asia/Jakarta';
-const KELAS = ['5A', '5B'];
+const KELAS = ['1A', '1B', '2A', '2B', '3A', '3B', '4A', '4B', '5A', '5B', '6A', '6B'];
 const STATUS = ['Hadir', 'Sakit', 'Izin', 'Alpa'];
 const HEADER = {
   Siswa:   ['NIS', 'Nama Siswa', 'Nama Orang Tua', 'No HP Orang Tua', 'Email Orang Tua', 'Kode Orang Tua', 'Kelas', 'Kode QR'],
@@ -56,7 +56,7 @@ function acak_() {
 }
 function kelasSah_(k) {
   const s = String(k || '').replace(/\s/g, '').toUpperCase();
-  if (KELAS.indexOf(s) < 0) throw new Error('Pilih kelas 5A atau 5B');
+  if (KELAS.indexOf(s) < 0) throw new Error('Kelas harus 1A sampai 6B');
   return s;
 }
 function rapikan_(k) { return String(k || '').replace(/\s/g, '').toUpperCase(); }
@@ -71,9 +71,11 @@ function doPost(e) {
     const q = JSON.parse(e.postData.contents);
     if (q.aksi === 'ortu') return json_(ortu_(q));
     cekSandi_(q.sandi);
+    if (q.aksi === 'gantisandi') return json_(gantiSandi_(q));
     if (q.aksi === 'kelas') return json_(kelas_(q));
     if (q.aksi === 'simpan') return json_(simpan_(q));
     if (q.aksi === 'scan') return json_(scan_(q));
+    if (q.aksi === 'tambah') return json_(tambah_(q));
     throw new Error('Aksi tidak dikenal');
   } catch (err) {
     return json_({ ok: false, pesan: err.message });
@@ -90,6 +92,14 @@ function cekSandi_(sandi) {
     cache.put('gagal', String(gagal + 1), 900);
     throw new Error('Kata sandi salah');
   }
+}
+
+function gantiSandi_(q) {
+  const baru = String(q.baru || '');
+  if (baru.length < 8) throw new Error('Kata sandi baru minimal 8 karakter');
+  if (baru === String(q.sandi)) throw new Error('Kata sandi baru harus berbeda');
+  PropertiesService.getScriptProperties().setProperty('SANDI', baru);
+  return { ok: true };
 }
 
 function kelas_(q) {
@@ -183,6 +193,37 @@ function scan_(q) {
   }
   kirimEmail_(s[4] ? [{ email: s[4], nama: s[1], status: 'Hadir' }] : [], tanggal);
   return { ok: true, nama: s[1], jam: jam };
+}
+
+// Tambah siswa dari file; NIS yang sudah ada dilewati (data lama tidak ditimpa)
+function tambah_(q) {
+  const daftar = q.siswa || [];
+  if (!daftar.length || daftar.length > 200) throw new Error('Jumlah siswa harus 1 sampai 200');
+  const kunci = LockService.getScriptLock();
+  kunci.waitLock(20000);
+  try {
+    const ada = {};
+    baca_('Siswa').forEach(function (r) { ada[String(r[0])] = true; });
+    const baru = [];
+    daftar.forEach(function (s) {
+      const nis = aman_(String(s.nis || '').trim());
+      const nama = aman_(String(s.nama || '').trim());
+      const kelas = kelasSah_(s.kelas);
+      if (!nis || !nama || ada[nis]) return;
+      ada[nis] = true;
+      baru.push([nis, nama, aman_(s.ortu), aman_(s.hp), aman_(s.email), acak_(), kelas, 'SDN024-' + acak_()]);
+    });
+    if (baru.length) {
+      const sh = lembar_('Siswa');
+      const mulai = sh.getLastRow() + 1;
+      const kurang = mulai + baru.length - 1 - sh.getMaxRows();
+      if (kurang > 0) sh.insertRowsAfter(sh.getMaxRows(), kurang);
+      sh.getRange(mulai, 1, baru.length, 8).setNumberFormat('@').setValues(baru);
+    }
+    return { ok: true, tambah: baru.length, lewati: daftar.length - baru.length };
+  } finally {
+    kunci.releaseLock();
+  }
 }
 
 function ortu_(q) {
