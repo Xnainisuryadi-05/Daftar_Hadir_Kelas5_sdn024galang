@@ -29,7 +29,7 @@ $('fSandi').onsubmit = async e => {
   const tombol = e.submitter; tombol.disabled = true;
   try {
     await api({ aksi: 'gantisandi', sandi: $('sandiLama').value, baru });
-    $('fSandi').reset(); $('sandi').value = ''; $('panelSandi').hidden = true;
+    $('fSandi').reset(); $('sandi').value = ''; $('panelSandi').hidden = true; keluar();
     pesan(t('sandiOk'));
   } catch (err) { pesan(terjemah(err.message)); }
   tombol.disabled = false;
@@ -154,7 +154,7 @@ $('fTambah').onsubmit = async e => {
   }
 };
 
-$('bTambah').onclick = () => { bukaMenu(false); $('sandiTambah').value = $('sandi').value; $('panelTambah').hidden = false; };
+$('bTambah').onclick = () => { bukaMenu(false); $('sandiTambah').value = (masuk && masuk.sandi) || ''; $('panelTambah').hidden = false; };
 $('bTutupTambah').onclick = () => $('panelTambah').hidden = true;
 addEventListener('bahasa', gambarCalon);
 terapkan();

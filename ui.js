@@ -39,6 +39,18 @@ const TEKS = {
     qr: ['Log in as a teacher and choose the class.', 'Tap Open student list.', 'Tap Print QR cards.', 'Tap Print, then choose a printer or Save as PDF.', 'Cut and laminate, one card per student.']
   }
 };
+Object.assign(TEKS.id, {
+  loginMenu: 'Login', masuk: 'Masuk', keluar: 'Keluar', selamat: 'Selamat datang', tamuInfo: 'Silakan masuk lewat menu ☰ untuk mengisi atau melihat absensi.',
+  masukGuru: 'Masuk sebagai guru: {0}', masukOrtu: 'Masuk sebagai orang tua: {0}', keluarUbah: 'Perubahan belum disimpan. Keluar?', pilihKelasDD: 'Kelas {0}',
+  login: ['Buka menu ☰ lalu isi bagian Login.', 'Guru: pilih tab Guru, isi nama dan kata sandi, lalu tekan Masuk.', 'Pilih kelas (1A sampai 6B) dan tanggal di halaman utama; daftar siswa muncul otomatis.', 'Orang tua: pilih tab Orang Tua, isi kode anak dari wali kelas, lalu tekan Masuk.'],
+  qr: ['Masuk sebagai guru dan pilih kelasnya.', 'Tekan Cetak kartu QR.', 'Tekan Cetak, lalu pilih printer atau Simpan sebagai PDF.', 'Gunting dan laminating, satu kartu untuk tiap siswa.']
+});
+Object.assign(TEKS.en, {
+  loginMenu: 'Login', masuk: 'Log in', keluar: 'Log out', selamat: 'Welcome', tamuInfo: 'Please log in from the ☰ menu to take or view attendance.',
+  masukGuru: 'Logged in as teacher: {0}', masukOrtu: 'Logged in as parent: {0}', keluarUbah: 'Changes are not saved. Log out?', pilihKelasDD: 'Class {0}',
+  login: ['Open the ☰ menu and fill in the Login section.', 'Teacher: choose the Teacher tab, enter your name and password, then tap Log in.', 'Choose the class (1A to 6B) and date on the main page; the student list appears automatically.', 'Parent: choose the Parent tab, enter the child code from the homeroom teacher, then tap Log in.'],
+  qr: ['Log in as a teacher and choose the class.', 'Tap Print QR cards.', 'Tap Print, then choose a printer or Save as PDF.', 'Cut and laminate, one card per student.']
+});
 const TEMA = { biru: '#0b4f9c', merah: '#b91c1c', hijau: '#047857', ungu: '#6d28d9', gelap: '#111827' };
 const atur = {
   bahasa: bacaLokal('bahasa') === 'en' ? 'en' : 'id',

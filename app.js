@@ -75,14 +75,16 @@ function tautanWA(s, tanggal) {
 }
 
 function gambar() {
-  $('daftar').innerHTML = siswa.map((s, i) => `
+  const hit = x => siswa.filter(s => s.status === x).length;
+  const ringkas = siswa.length ? `<div class="ringkas">${STATUS.map(x => `<div><b>${hit(x)}</b>${t(x)}</div>`).join('')}</div>` : '';
+  $('daftar').innerHTML = ringkas + siswa.map((s, i) => `
     <div class="kartu">
-      <b>${i + 1}. ${esc(s.nama)}</b> <span class="kecil">NIS ${esc(s.nis)}</span>
+      <div class="sbaris"><span class="avatar">${esc((s.nama || '?')[0])}</span><div><b>${esc(s.nama)}</b><br><span class="kecil">${i + 1} · NIS ${esc(s.nis)}</span></div></div>
       <div class="pilih">${STATUS.map(x => `<button type="button" data-i="${i}" data-s="${x}" class="${x}${s.status === x ? ' on' : ''}">${t(x)}</button>`).join('')}</div>
       <input data-k="${i}" placeholder="${t('ket')}" maxlength="150" value="${esc(s.ket)}">
       ${s.tersimpan && s.status !== 'Hadir' ? `<a class="tombol wa" target="_blank" rel="noopener" href="${esc(tautanWA(s, sesi.tanggal))}">${t('wa')}</a>` : ''}
     </div>`).join('') || `<div class="kartu">${t('kosong')}</div>`;
-  $('bawah').hidden = !siswa.length || $('guru').hidden;
+  tampil();
 }
 
 function tulisJudul() {
@@ -95,13 +97,32 @@ addEventListener('bahasa', () => {
 });
 
 let kelas = KELAS_SAH.includes(bacaLokal('kelas')) ? bacaLokal('kelas') : '5A';
-function pilihKelas(k) {
-  if (k !== kelas && berubah && !confirm(t('gantiKelas'))) return;
-  if (k !== kelas) { siswa = []; sesi = null; berubah = false; tutupKamera(); $('daftar').innerHTML = ''; $('menu').hidden = $('bawah').hidden = true; }
-  kelas = k; simpanLokal('kelas', k);
-  document.querySelectorAll('[data-kelas]').forEach(b => b.className = b.dataset.kelas === k ? 'aktif' : '');
+let masuk = null; // { peran: 'guru'|'ortu', sandi, guru } — hanya di memori
+
+function bangunDD() {
+  $('ddPanel').innerHTML = [1, 2, 3, 4, 5, 6].map(n => `<div class="barisK"><span class="no">${n}</span><span class="nm">${t('kelas')} ${n}</span>` +
+    ['A', 'B'].map(h => `<button type="button" class="chip${kelas === n + h ? ' aktif' : ''}" data-kelas="${n}${h}" aria-pressed="${kelas === n + h}">${n}${h}</button>`).join('') + '</div>').join('');
+  $('ddLen').textContent = $('ddTeks').textContent = kelas;
 }
-document.querySelectorAll('[data-kelas]').forEach(b => b.onclick = () => pilihKelas(b.dataset.kelas));
+function tutupDD() { $('ddPanel').hidden = true; $('ddBtn').setAttribute('aria-expanded', 'false'); }
+$('ddBtn').onclick = () => {
+  const buka = $('ddPanel').hidden;
+  $('ddPanel').hidden = !buka; $('ddBtn').setAttribute('aria-expanded', buka);
+};
+$('ddPanel').onclick = e => { const b = e.target.closest('[data-kelas]'); if (b) pilihKelas(b.dataset.kelas); };
+document.addEventListener('click', e => { if (!e.target.closest('.dd')) tutupDD(); });
+addEventListener('keydown', e => { if (e.key === 'Escape') tutupDD(); });
+addEventListener('bahasa', bangunDD);
+
+function pilihKelas(k) {
+  tutupDD();
+  if (k === kelas) return;
+  if (berubah && !confirm(t('gantiKelas'))) return;
+  siswa = []; sesi = null; berubah = false; tutupKamera();
+  $('daftar').innerHTML = ''; $('menu').hidden = true;
+  kelas = k; simpanLokal('kelas', k); bangunDD(); tampil();
+  bukaDaftar();
+}
 
 async function muat(q) {
   const r = await api({ aksi: 'kelas', ...q });
@@ -115,15 +136,27 @@ async function muat(q) {
   gambar();
 }
 
+// Muat daftar kelas terpilih (otomatis saat ganti kelas atau tanggal)
+async function bukaDaftar() {
+  if (!masuk || masuk.peran !== 'guru') return;
+  try { tutupKamera(); await muat({ sandi: masuk.sandi, tanggal: $('tanggal').value, guru: masuk.guru, kelas }); }
+  catch (err) { pesan(terjemah(err.message)); }
+}
+$('tanggal').onchange = () => {
+  if (berubah && !confirm(t('muatUlang'))) { $('tanggal').value = sesi ? sesi.tanggal : hariIni(); return; }
+  bukaDaftar();
+};
+
 $('fGuru').onsubmit = async e => {
   e.preventDefault();
-  if (berubah && !confirm(t('muatUlang'))) return;
   const tombol = e.submitter; tombol.disabled = true;
   try {
     const q = { sandi: $('sandi').value, tanggal: $('tanggal').value, guru: $('nama').value.trim(), kelas };
     tutupKamera();
     await muat(q);
-    simpanLokal('guru', q.guru);
+    masuk = { peran: 'guru', sandi: q.sandi, guru: q.guru };
+    simpanLokal('guru', q.guru); $('sandi').value = '';
+    tampil(); bukaMenu(false);
   } catch (err) { pesan(terjemah(err.message)); }
   tombol.disabled = false;
 };
@@ -265,30 +298,49 @@ $('fOrtu').onsubmit = async e => {
   try {
     const r = await api({ aksi: 'ortu', kode });
     simpanLokal('kode', kode);
-    dataAnak = r;
-    gambarAnak();
-  } catch (err) { dataAnak = null; $('hasil').innerHTML = ''; pesan(terjemah(err.message)); }
+    dataAnak = r; masuk = { peran: 'ortu', nama: r.nama };
+    gambarAnak(); tampil(); bukaMenu(false);
+  } catch (err) { pesan(terjemah(err.message)); }
 };
 
 /* ---------- Umum ---------- */
-function tab(guru) {
-  $('guru').hidden = !guru; $('ortu').hidden = guru;
+function tabLogin(guru) {
+  $('fGuru').hidden = !guru; $('fOrtu').hidden = guru;
   $('tGuru').classList.toggle('aktif', guru); $('tOrtu').classList.toggle('aktif', !guru);
-  if (!guru && aliran) selesaiScan();
-  $('bawah').hidden = !guru || !siswa.length || !!aliran;
   simpanLokal('tab', guru ? 'guru' : 'ortu');
 }
-$('tGuru').onclick = () => tab(true);
-$('tOrtu').onclick = () => tab(false);
+$('tGuru').onclick = () => tabLogin(true);
+$('tOrtu').onclick = () => tabLogin(false);
+
+// Atur tampilan sesuai status login
+function tampil() {
+  const peran = masuk ? masuk.peran : '';
+  $('tamu').hidden = !!peran; $('guru').hidden = peran !== 'guru'; $('ortu').hidden = peran !== 'ortu';
+  $('formLogin').hidden = !!peran; $('statusLogin').hidden = !peran;
+  if (peran) $('siapa').textContent = peran === 'guru' ? t('masukGuru', masuk.guru) : t('masukOrtu', masuk.nama);
+  $('bawah').hidden = peran !== 'guru' || !siswa.length || !!aliran;
+}
+
+function keluar() {
+  tutupKamera(); masuk = null; siswa = []; sesi = null; berubah = false; dataAnak = null;
+  $('daftar').innerHTML = ''; $('hasil').innerHTML = ''; $('menu').hidden = true;
+  tampil();
+}
+$('bKeluar').onclick = () => {
+  if (berubah && !confirm(t('keluarUbah'))) return;
+  keluar(); bukaMenu(false);
+};
+$('bMasuk').onclick = () => bukaMenu(true);
+addEventListener('bahasa', tampil);
 
 function hariIni() {
   const d = new Date();
   return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 }
 $('tanggal').value = hariIni();
-pilihKelas(kelas);
 $('nama').value = bacaLokal('guru');
 $('kode').value = bacaLokal('kode');
-$('contoh').hidden = !!API_URL;
-if (bacaLokal('tab') === 'ortu') tab(false);
+bangunDD();
+tabLogin(bacaLokal('tab') !== 'ortu');
+tampil();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
