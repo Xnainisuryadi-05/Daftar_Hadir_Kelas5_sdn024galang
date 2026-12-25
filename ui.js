@@ -6,7 +6,7 @@ const bacaLokal = k => { try { return localStorage.getItem(k) || ''; } catch (e)
 const TEKS = {
   id: {
     judul: 'ABSENSI SISWA',
-    guru: 'Guru', ortu: 'Orang Tua', pilihKelas: 'Pilih kelas', kelas: 'Kelas', namaGuru: 'Nama guru', sandi: 'Kata sandi', tanggal: 'Tanggal', buka: 'Buka daftar siswa',
+    guru: 'Guru', ortu: 'Orang Tua', pilihKelas: 'Pilih kelas', kelas: 'Kelas', namaGuru: 'Nama guru', guruKelas: 'Guru kelas', sandiAdmin: 'Kata sandi admin', sandi: 'Kata sandi', tanggal: 'Tanggal', buka: 'Buka daftar siswa',
     mulaiScan: 'Mulai scan QR', cetakQR: 'Cetak kartu QR', arahkan: 'Arahkan kartu QR ke kamera', ganti: 'Ganti kamera', selesai: 'Selesai scan',
     kodeAnak: 'Kode anak (dari wali kelas)', lihat: 'Lihat kehadiran', simpan: 'Simpan absensi', cetak: 'Cetak', kembali: 'Kembali',
     Hadir: 'Hadir', Sakit: 'Sakit', Izin: 'Izin', Alpa: 'Alpa', ket: 'Keterangan (boleh kosong)', wa: 'Kabari orang tua via WhatsApp',
@@ -23,7 +23,7 @@ const TEKS = {
   },
   en: {
     judul: 'STUDENT ATTENDANCE',
-    guru: 'Teacher', ortu: 'Parent', pilihKelas: 'Choose class', kelas: 'Class', namaGuru: 'Teacher name', sandi: 'Password', tanggal: 'Date', buka: 'Open student list',
+    guru: 'Teacher', ortu: 'Parent', pilihKelas: 'Choose class', kelas: 'Class', namaGuru: 'Teacher name', guruKelas: 'Class teacher', sandiAdmin: 'Admin password', sandi: 'Password', tanggal: 'Date', buka: 'Open student list',
     mulaiScan: 'Start QR scan', cetakQR: 'Print QR cards', arahkan: 'Point the QR card at the camera', ganti: 'Switch camera', selesai: 'Finish scanning',
     kodeAnak: 'Child code (from homeroom teacher)', lihat: 'View attendance', simpan: 'Save attendance', cetak: 'Print', kembali: 'Back',
     Hadir: 'Present', Sakit: 'Sick', Izin: 'Excused', Alpa: 'Absent', ket: 'Note (optional)', wa: 'Notify parent via WhatsApp',
@@ -48,7 +48,7 @@ Object.assign(TEKS.id, {
   musikBantu: ['Buka ☰ > Pemutar MP3, lalu ketuk judul lagu untuk memutar.', 'Hanya admin yang bisa menambah atau menghapus lagu: buka bagian Khusus Admin dan isi kata sandi admin.'],
   loginMenu: 'Login', masuk: 'Masuk', keluar: 'Keluar', selamat: 'Selamat datang', tamuInfo: 'Masukkan kode anak dari wali kelas satu kali saja. Setelah itu kehadiran anak langsung tampil setiap aplikasi dibuka.',
   masukGuru: 'Masuk sebagai guru: {0}', masukOrtu: 'Masuk sebagai orang tua: {0}', keluarUbah: 'Perubahan belum disimpan. Keluar?', pilihKelasDD: 'Kelas {0}',
-  login: ['Guru: buka menu ☰, isi nama dan kata sandi pada Login Guru, lalu tekan Masuk.', 'Pilih kelas (1A sampai 6B) dan tanggal di halaman utama; daftar siswa muncul otomatis.', 'Orang tua: tidak perlu login. Isi kode anak dari wali kelas satu kali saja, lalu kehadiran anak langsung tampil.'],
+  login: ['Guru: buka menu ☰, pilih "Guru kelas" (1A sampai 6B) pada Login Guru, isi kata sandi kelas Anda, lalu tekan Masuk.', 'Daftar siswa kelas Anda muncul otomatis. Pilih tanggal bila perlu.', 'Orang tua: tidak perlu login. Isi kode anak dari wali kelas satu kali saja, lalu kehadiran anak langsung tampil.'],
   qr: ['Masuk sebagai guru dan pilih kelasnya.', 'Tekan Cetak kartu QR.', 'Tekan Cetak, lalu pilih printer atau Simpan sebagai PDF.', 'Gunting dan laminating, satu kartu untuk tiap siswa.']
 });
 Object.assign(TEKS.en, {
@@ -60,7 +60,7 @@ Object.assign(TEKS.en, {
   musikBantu: ['Open ☰ > MP3 Player, then tap a song title to play.', 'Only the admin can add or delete songs: open the Admin only section and enter the admin password.'],
   loginMenu: 'Login', masuk: 'Log in', keluar: 'Log out', selamat: 'Welcome', tamuInfo: "Enter the child code from the homeroom teacher just once. After that, your child's attendance shows every time you open the app.",
   masukGuru: 'Logged in as teacher: {0}', masukOrtu: 'Logged in as parent: {0}', keluarUbah: 'Changes are not saved. Log out?', pilihKelasDD: 'Class {0}',
-  login: ['Teacher: open the ☰ menu, enter your name and password under Teacher Login, then tap Log in.', 'Choose the class (1A to 6B) and date on the main page; the student list appears automatically.', 'Parent: no login needed. Enter the child code from the homeroom teacher once, then attendance shows right away.'],
+  login: ['Teacher: open the ☰ menu, choose your class teacher entry (1A to 6B) under Teacher Login, enter your class password, then tap Log in.', 'Your class list appears automatically. Pick a date if needed.', 'Parent: no login needed. Enter the child code from the homeroom teacher once, then attendance shows right away.'],
   qr: ['Log in as a teacher and choose the class.', 'Tap Print QR cards.', 'Tap Print, then choose a printer or Save as PDF.', 'Cut and laminate, one card per student.']
 });
 const TEMA = { biru: '#0b4f9c', merah: '#b91c1c', hijau: '#047857', ungu: '#6d28d9', gelap: '#111827' };

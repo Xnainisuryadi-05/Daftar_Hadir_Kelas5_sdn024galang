@@ -49,7 +49,7 @@ Repositori ini publik: jangan pernah mengunggah data siswa atau kata sandi ke sa
 2. Gunting dan laminating. Bagikan satu kartu untuk tiap anak.
 
 ## E. Pemakaian harian
-1. Guru: pilih kelasnya (1A–6B), isi nama dan sandi > Buka daftar siswa > **Mulai scan QR**.
+1. Guru: buka ☰ > Login Guru > pilih **Guru kelas** (1A–6B) > isi sandi kelas > Masuk. Daftar siswa kelasnya terbuka otomatis > **Mulai scan QR**. Setiap kartu yang terbaca berbunyi **BEEP** (nada tinggi = berhasil, nada rendah = gagal).
 2. Anak menunjukkan kartunya ke kamera satu per satu. Tunggu tanda hijau sebelum giliran berikutnya.
 3. Tekan **Selesai scan**. Anak yang sakit, izin, atau alpa ditandai manual, lalu **Simpan**.
 4. Kabari orang tua lewat tombol WhatsApp. Jika email diisi, email hadir terkirim otomatis saat anak scan.
@@ -61,7 +61,7 @@ Guru sebaiknya tetap mengawasi saat scan, supaya anak tidak memindai kartu teman
 ## F. Tambah siswa lewat file
 1. Menu ☰ > **Tambah Siswa** > Unduh format Excel.
 2. Isi satu baris per siswa, simpan sebagai .xlsx atau .csv.
-3. Masukkan sandi guru, pilih file, periksa daftarnya, lalu **Simpan ke Spreadsheet**.
+3. Masukkan **sandi admin** (guru tidak bisa), pilih file, periksa daftarnya, lalu **Simpan ke Spreadsheet**.
 NIS yang sudah ada dilewati; untuk memperbaiki data lama, ubah langsung di lembar Siswa.
 Fitur ini memerlukan Code.gs terbaru yang diterbitkan sebagai **New version**.
 
@@ -74,9 +74,11 @@ Menu ☰ > **Laporan**: pilih kelas dan bulan, isi nama dan NIP kepala sekolah s
 3. Semua orang bisa memutar lagu lewat ☰ > Pemutar MP3. Hanya yang tahu sandi admin yang bisa membuka bagian "Khusus Admin" untuk mengunggah (MP3 maksimal 8 MB) atau menghapus.
 4. Unggah hanya musik yang Anda punya hak memakainya.
 
-## I. Ganti kata sandi
-Menu ☰ > **Ganti Kata Sandi**: isi sandi lama, sandi baru (minimal 8 karakter), ulangi, lalu simpan. Sandi berlaku untuk semua guru.
-Lupa sandi: di Spreadsheet, menu Absensi > 2. Atur kata sandi guru.
+## I. Hanya admin yang boleh edit
+- Edit data (Tambah Siswa), mengatur sandi guru tiap kelas, dan kelola musik: **wajib sandi admin** (menu Absensi > 4. Atur kata sandi admin).
+- Guru kelas hanya bisa membuka **kelasnya sendiri**, mengisi absensi, dan mengunduh laporan kelasnya.
+- Atur sandi tiap guru kelas: ☰ > **Atur Sandi Guru (Admin)** > pilih kelas, isi sandi admin dan sandi baru (minimal 8 karakter). Kelas yang belum diberi sandi sendiri memakai sandi guru umum (menu Absensi > 2). Sandi admin juga bisa membuka kelas mana pun.
+Lupa sandi guru: admin mengaturnya lagi lewat menu di atas.
 
 ## Batasan
 - Kode anak adalah satu-satunya "kunci" untuk orang tua. Siapa pun yang mengetahui kodenya dapat melihat kehadiran anak itu; jangan membagikannya di grup umum.

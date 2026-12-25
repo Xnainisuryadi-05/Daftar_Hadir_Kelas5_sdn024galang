@@ -15,7 +15,7 @@ const HEADER = {
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('Absensi')
     .addItem('1. Siapkan lembar', 'setup')
-    .addItem('2. Atur kata sandi guru', 'aturSandi')
+    .addItem('2. Atur kata sandi guru (semua kelas)', 'aturSandi')
     .addItem('3. Buat kode orang tua dan QR', 'buatKode')
     .addItem('4. Atur kata sandi admin (musik)', 'aturSandiAdmin')
     .addItem('Perbarui rekap bulan ini', 'rekapBulanIni')
@@ -85,32 +85,41 @@ function doPost(e) {
     if (q.aksi === 'ortu') return json_(ortu_(q));
     if (q.aksi === 'lagu_daftar') return json_(laguDaftar_());
     if (q.aksi === 'lagu_ambil') return json_(laguAmbil_(q));
-    if (q.aksi === 'lagu_unggah' || q.aksi === 'lagu_hapus' || q.aksi === 'admin_cek') {
+    // Hanya admin: edit data siswa, atur sandi tiap guru kelas, kelola musik
+    if (['lagu_unggah', 'lagu_hapus', 'admin_cek', 'tambah', 'sandi_kelas'].indexOf(q.aksi) >= 0) {
       cekAdmin_(q.sandiAdmin);
       if (q.aksi === 'admin_cek') return json_({ ok: true });
+      if (q.aksi === 'tambah') return json_(tambah_(q));
+      if (q.aksi === 'sandi_kelas') return json_(sandiKelas_(q));
       return json_(q.aksi === 'lagu_unggah' ? laguUnggah_(q) : laguHapus_(q));
     }
-    cekSandi_(q.sandi);
-    if (q.aksi === 'gantisandi') return json_(gantiSandi_(q));
+    // Guru kelas: sandi milik kelasnya sendiri
+    cekSandi_(q.sandi, q.kelas);
     if (q.aksi === 'laporan') return json_(laporan_(q));
     if (q.aksi === 'kelas') return json_(kelas_(q));
     if (q.aksi === 'simpan') return json_(simpan_(q));
     if (q.aksi === 'scan') return json_(scan_(q));
-    if (q.aksi === 'tambah') return json_(tambah_(q));
     throw new Error('Aksi tidak dikenal');
   } catch (err) {
     return json_({ ok: false, pesan: err.message });
   }
 }
 
-function cekSandi_(sandi) {
+// Sandi guru = sandi khusus kelas (SANDI_5A); jika belum diatur, memakai sandi guru umum (SANDI).
+// Sandi admin juga diterima agar admin bisa membuka kelas mana pun.
+function cekSandi_(sandi, kelas) {
+  const k = kelasSah_(kelas);
   const cache = CacheService.getScriptCache();
-  const gagal = Number(cache.get('gagal') || 0);
+  const kunciGagal = 'gagal' + k;
+  const gagal = Number(cache.get(kunciGagal) || 0);
   if (gagal >= 10) throw new Error('Terlalu banyak percobaan. Coba lagi 15 menit lagi.');
-  const benar = PropertiesService.getScriptProperties().getProperty('SANDI');
-  if (!benar) throw new Error('Kata sandi guru belum diatur di Spreadsheet.');
-  if (String(sandi) !== benar) {
-    cache.put('gagal', String(gagal + 1), 900);
+  const prop = PropertiesService.getScriptProperties();
+  const benar = prop.getProperty('SANDI_' + k) || prop.getProperty('SANDI');
+  const admin = prop.getProperty('SANDI_ADMIN');
+  if (!benar && !admin) throw new Error('Kata sandi guru belum diatur di Spreadsheet.');
+  const s = String(sandi);
+  if (!((benar && s === benar) || (admin && s === admin))) {
+    cache.put(kunciGagal, String(gagal + 1), 900);
     throw new Error('Kata sandi salah');
   }
 }
@@ -197,11 +206,14 @@ function laguHapus_(q) {
   }
 }
 
-function gantiSandi_(q) {
+// Admin mengatur sandi guru satu kelas
+function sandiKelas_(q) {
+  const k = kelasSah_(q.kelas);
   const baru = String(q.baru || '');
   if (baru.length < 8) throw new Error('Kata sandi baru minimal 8 karakter');
-  if (baru === String(q.sandi)) throw new Error('Kata sandi baru harus berbeda');
-  PropertiesService.getScriptProperties().setProperty('SANDI', baru);
+  const prop = PropertiesService.getScriptProperties();
+  if (baru === prop.getProperty('SANDI_ADMIN')) throw new Error('Harus berbeda dari sandi admin');
+  prop.setProperty('SANDI_' + k, baru);
   return { ok: true };
 }
 

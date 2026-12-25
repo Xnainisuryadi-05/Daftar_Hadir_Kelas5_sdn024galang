@@ -46,6 +46,7 @@ button:disabled{opacity:.5}
 button.abu{background:var(--lunak);color:var(--teks)}
 .kelasGrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
 .kelasGrid button{background:var(--lunak);color:var(--teks);padding:10px 0}.kelasGrid button.aktif{background:var(--utama);color:#fff}
+select.selGuru{width:100%;padding:.7em;border:1.5px solid var(--garis,#ccc);border-radius:12px;font:inherit;background:var(--kartu,#fff);color:inherit}
 #panelSandi{position:fixed;inset:0;background:var(--latar);z-index:4;overflow-y:auto}
 #panelTambah{position:fixed;inset:0;background:var(--latar);z-index:4;overflow-y:auto}
 .tombol.abu{background:var(--lunak);color:var(--teks);text-align:center}
@@ -141,8 +142,9 @@ select{width:100%;padding:12px;border:1px solid var(--garis);border-radius:10px;
 <div id="tirai" hidden></div>
 <div id="panelSandi" class="panelPenuh" hidden><main>
   <form id="fSandi" class="kartu">
-    <div class="atas"><b data-t="gantiSandi">Ganti Kata Sandi</b><button type="button" class="abu" id="bTutupSandi" data-t="tutup">Tutup</button></div>
-    <label for="sandiLama" data-t="sandiLama"></label><input id="sandiLama" type="password" required autocomplete="current-password">
+    <div class="atas"><b data-t="gantiSandi">Atur Sandi Guru (Admin)</b><button type="button" class="abu" id="bTutupSandi" data-t="tutup">Tutup</button></div>
+    <label for="sandiKelasPilih" data-t="guruKelas"></label><select id="sandiKelasPilih" class="selGuru" required></select>
+    <label for="sandiLama" data-t="sandiAdmin"></label><input id="sandiLama" type="password" required autocomplete="off">
     <label for="sandiBaru" data-t="sandiBaru"></label><input id="sandiBaru" type="password" required minlength="8" autocomplete="new-password">
     <label for="sandiUlang" data-t="sandiUlang"></label><input id="sandiUlang" type="password" required minlength="8" autocomplete="new-password">
     <p class="kecil" data-t="sandiCatatan"></p>
@@ -190,7 +192,7 @@ select{width:100%;padding:12px;border:1px solid var(--garis);border-radius:10px;
     <div class="atas"><b data-t="tambah">Tambah Siswa</b><button type="button" class="abu" id="bTutupTambah" data-t="tutup">Tutup</button></div>
     <p class="kecil" data-t="petunjuk"></p>
     <a class="tombol lebar abu" href="format_siswa.xlsx" download data-t="unduh"></a>
-    <label for="sandiTambah" data-t="sandi"></label><input id="sandiTambah" type="password" required autocomplete="current-password">
+    <label for="sandiTambah" data-t="sandiAdmin"></label><input id="sandiTambah" type="password" required autocomplete="off">
     <label for="fileSiswa" data-t="pilihFile"></label><input id="fileSiswa" type="file" accept=".xlsx,.csv">
     <div id="pratinjau"></div>
     <button class="lebar" id="bUnggah" data-t="unggah" disabled></button>
@@ -202,7 +204,7 @@ select{width:100%;padding:12px;border:1px solid var(--garis);border-radius:10px;
     <div id="formLogin">
       <b>&#128272; <span data-t="loginGuru"></span></b>
       <form id="fGuru">
-        <label for="nama" data-t="namaGuru"></label><input id="nama" required maxlength="50" autocomplete="name">
+        <label for="loginKelas" data-t="guruKelas"></label><select id="loginKelas" class="selGuru" required></select>
         <label for="sandi" data-t="sandi"></label><input id="sandi" type="password" required autocomplete="current-password">
         <button class="lebar" data-t="masuk">Masuk</button>
       </form>
@@ -214,8 +216,8 @@ select{width:100%;padding:12px;border:1px solid var(--garis);border-radius:10px;
   </div>
   <button type="button" class="lebar" id="bLaporan">&#128202; <span data-t="laporan">Laporan</span></button>
   <button type="button" class="lebar" id="bMusik">&#127925; <span data-t="musik">Pemutar MP3</span></button>
-  <button type="button" class="lebar abu" id="bTambah">&#10133; <span data-t="tambah">Tambah Siswa</span></button>
-  <button type="button" class="lebar abu" id="bSandi">&#128274; <span data-t="gantiSandi">Ganti Kata Sandi</span></button>
+  <button type="button" class="lebar abu" id="bTambah">&#10133; <span data-t="tambah">Tambah Siswa</span> <small>(Admin)</small></button>
+  <button type="button" class="lebar abu" id="bSandi">&#128274; <span data-t="gantiSandi">Atur Sandi Guru</span> <small>(Admin)</small></button>
   <details><summary>&#9881;&#65039; <span data-t="setting"></span></summary>
     <label data-t="bahasa"></label><div class="opsi"><button type="button" data-atur="bahasa" data-nilai="id">Bahasa Indonesia</button><button type="button" data-atur="bahasa" data-nilai="en">English</button></div>
     <label data-t="tema"></label><div class="opsi"><button type="button" data-atur="tema" data-nilai="merah" data-t="merah"></button><button type="button" data-atur="tema" data-nilai="biru" data-t="biru"></button><button type="button" data-atur="tema" data-nilai="hijau" data-t="hijau"></button><button type="button" data-atur="tema" data-nilai="ungu" data-t="ungu"></button><button type="button" data-atur="tema" data-nilai="gelap" data-t="gelap"></button></div>

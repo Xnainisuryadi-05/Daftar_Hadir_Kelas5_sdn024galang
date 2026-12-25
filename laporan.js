@@ -90,7 +90,7 @@ if (typeof document !== 'undefined') {
   $('lapKelas').onchange = isiWali;
   $('bLaporan').onclick = () => {
     bukaMenu(false);
-    $('lapKelas').value = kelas; $('lapBulan').value = hariIni().slice(0, 7);
+    $('lapKelas').value = kelas; $('lapKelas').disabled = !!masuk; $('lapBulan').value = hariIni().slice(0, 7);
     const k = bacaJSON('kepsek'); $('lapKepsek').value = k.nama || ''; $('lapKepsekNip').value = k.nip || '';
     isiWali();
     $('sandiLaporan').value = (masuk && masuk.sandi) || '';

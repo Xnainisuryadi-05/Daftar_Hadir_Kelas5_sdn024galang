@@ -14,12 +14,17 @@ Object.assign(TEKS.en, {
   hasilTambah: '{0} students added. {1} skipped because the NIS already exists.', versiLama: 'Update Code.gs in Apps Script, then deploy a New version.'
 });
 
-Object.assign(TEKS.id, { gantiSandi: 'Ganti Kata Sandi', sandiLama: 'Kata sandi lama', sandiBaru: 'Kata sandi baru (minimal 8 karakter)', sandiUlang: 'Ulangi kata sandi baru',
-  sandiCatatan: 'Kata sandi ini dipakai semua guru. Beritahu guru lain setelah diganti.', simpanSandi: 'Simpan kata sandi baru', beda: 'Kata sandi baru tidak sama', sandiOk: 'Kata sandi berhasil diganti. Masuk lagi dengan sandi baru.', sandiPendek: 'Kata sandi baru minimal 8 karakter' });
-Object.assign(TEKS.en, { gantiSandi: 'Change Password', sandiLama: 'Current password', sandiBaru: 'New password (at least 8 characters)', sandiUlang: 'Repeat new password',
-  sandiCatatan: 'All teachers share this password. Tell them after changing it.', simpanSandi: 'Save new password', beda: 'New passwords do not match', sandiOk: 'Password changed. Log in again with the new password.', sandiPendek: 'New password must be at least 8 characters' });
+Object.assign(TEKS.id, { gantiSandi: 'Atur Sandi Guru', sandiLama: 'Kata sandi admin', sandiBaru: 'Kata sandi baru (minimal 8 karakter)', sandiUlang: 'Ulangi kata sandi baru',
+  sandiCatatan: 'Hanya admin yang dapat mengatur sandi guru. Beritahu wali kelas yang bersangkutan setelah diganti.', simpanSandi: 'Simpan kata sandi baru', beda: 'Kata sandi baru tidak sama', sandiOk: 'Kata sandi guru kelas {0} berhasil disimpan.', sandiPendek: 'Kata sandi baru minimal 8 karakter' });
+Object.assign(TEKS.en, { gantiSandi: 'Set Teacher Password', sandiLama: 'Admin password', sandiBaru: 'New password (at least 8 characters)', sandiUlang: 'Repeat new password',
+  sandiCatatan: 'Only the admin can set teacher passwords. Tell the class teacher after changing it.', simpanSandi: 'Save new password', beda: 'New passwords do not match', sandiOk: 'Password for class {0} teacher saved.', sandiPendek: 'New password must be at least 8 characters' });
 
-$('bSandi').onclick = () => { bukaMenu(false); $('fSandi').reset(); $('panelSandi').hidden = false; };
+function isiPilihKelas() {
+  const v = $('sandiKelasPilih').value || kelas;
+  $('sandiKelasPilih').innerHTML = $('loginKelas').innerHTML; $('sandiKelasPilih').value = v;
+}
+addEventListener('bahasa', isiPilihKelas);
+$('bSandi').onclick = () => { bukaMenu(false); $('fSandi').reset(); isiPilihKelas(); $('panelSandi').hidden = false; };
 $('bTutupSandi').onclick = () => $('panelSandi').hidden = true;
 $('fSandi').onsubmit = async e => {
   e.preventDefault();
@@ -28,9 +33,10 @@ $('fSandi').onsubmit = async e => {
   if (baru !== $('sandiUlang').value) return pesan(t('beda'));
   const tombol = e.submitter; tombol.disabled = true;
   try {
-    await api({ aksi: 'gantisandi', sandi: $('sandiLama').value, baru });
-    $('fSandi').reset(); $('sandi').value = ''; $('panelSandi').hidden = true; keluar();
-    pesan(t('sandiOk'));
+    const k = $('sandiKelasPilih').value;
+    await api({ aksi: 'sandi_kelas', sandiAdmin: $('sandiLama').value, kelas: k, baru });
+    $('fSandi').reset(); $('panelSandi').hidden = true;
+    pesan(t('sandiOk', k));
   } catch (err) { pesan(terjemah(err.message)); }
   tombol.disabled = false;
 };
@@ -144,7 +150,7 @@ $('fTambah').onsubmit = async e => {
   if (!calon.length) return;
   $('bUnggah').disabled = true;
   try {
-    const r = await api({ aksi: 'tambah', sandi: $('sandiTambah').value, siswa: calon });
+    const r = await api({ aksi: 'tambah', sandiAdmin: $('sandiTambah').value, siswa: calon });
     terbaca = null; $('fileSiswa').value = ''; gambarCalon();
     $('pratinjau').innerHTML = `<p><b>${t('hasilTambah', r.tambah, r.lewati)}</b></p>`;
     if (sesi && !berubah) await muat(sesi);
@@ -154,7 +160,7 @@ $('fTambah').onsubmit = async e => {
   }
 };
 
-$('bTambah').onclick = () => { bukaMenu(false); $('sandiTambah').value = (masuk && masuk.sandi) || ''; $('panelTambah').hidden = false; };
+$('bTambah').onclick = () => { bukaMenu(false); $('sandiTambah').value = ''; $('panelTambah').hidden = false; };
 $('bTutupTambah').onclick = () => $('panelTambah').hidden = true;
 addEventListener('bahasa', gambarCalon);
 terapkan();

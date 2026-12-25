@@ -106,25 +106,61 @@ $('tanggal').onchange = () => {
   bukaDaftar();
 };
 
+// Menu login: dropdown guru per kelas (1A-6B)
+$('loginKelas').innerHTML = [1, 2, 3, 4, 5, 6].map(n => `<optgroup label="${t('kelas')} ${n}">` +
+  ['A', 'B'].map(h => `<option value="${n}${h}">${t('guruKelas')} ${n}${h}</option>`).join('') + '</optgroup>').join('');
+$('loginKelas').value = kelas;
+addEventListener('bahasa', () => {
+  const v = $('loginKelas').value;
+  $('loginKelas').innerHTML = [1, 2, 3, 4, 5, 6].map(n => `<optgroup label="${t('kelas')} ${n}">` +
+    ['A', 'B'].map(h => `<option value="${n}${h}">${t('guruKelas')} ${n}${h}</option>`).join('') + '</optgroup>').join('');
+  $('loginKelas').value = v;
+});
+
 $('fGuru').onsubmit = async e => {
   e.preventDefault();
   const tombol = e.submitter; tombol.disabled = true;
+  const sebelum = kelas, k = $('loginKelas').value;
   try {
-    const q = { sandi: $('sandi').value, tanggal: $('tanggal').value, guru: $('nama').value.trim(), kelas };
+    kelas = k;
+    const q = { sandi: $('sandi').value, tanggal: $('tanggal').value, guru: `${t('guruKelas')} ${k}`, kelas: k };
     tutupKamera();
     await muat(q);
     masuk = { peran: 'guru', sandi: q.sandi, guru: q.guru };
-    simpanLokal('guru', q.guru); $('sandi').value = '';
-    tampil(); bukaMenu(false);
-  } catch (err) { pesan(terjemah(err.message)); }
+    simpanLokal('kelas', k); $('sandi').value = '';
+    bangunDD(); tampil(); bukaMenu(false);
+  } catch (err) { kelas = sebelum; pesan(terjemah(err.message)); }
   tombol.disabled = false;
 };
+
+/* ---------- Nada BEEP ---------- */
+let nadaCtx = null;
+function siapkanAudio() {
+  try {
+    nadaCtx = nadaCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (nadaCtx.state === 'suspended') nadaCtx.resume();
+  } catch (e) { nadaCtx = null; }
+}
+function beep(ok = true) {
+  if (!nadaCtx) return;
+  try {
+    const nada = ok ? [[1400, 0, .16]] : [[330, 0, .18], [220, .22, .28]];
+    nada.forEach(([f, mulai, lama]) => {
+      const o = nadaCtx.createOscillator(), g = nadaCtx.createGain(), w = nadaCtx.currentTime + mulai;
+      o.type = ok ? 'square' : 'sawtooth'; o.frequency.value = f;
+      g.gain.setValueAtTime(.0001, w); g.gain.exponentialRampToValueAtTime(.35, w + .01);
+      g.gain.exponentialRampToValueAtTime(.0001, w + lama);
+      o.connect(g); g.connect(nadaCtx.destination); o.start(w); o.stop(w + lama + .02);
+    });
+  } catch (e) { /* tanpa suara */ }
+}
 
 /* ---------- Scan QR ---------- */
 let aliran = null, arah = 'environment', sibuk = false, terakhir = '', waktuTerakhir = 0, giliran = 0;
 const kanvas = document.createElement('canvas');
 
 async function bukaKamera() {
+  siapkanAudio();
   tutupKamera();
   const ini = giliran;
   try {
@@ -178,9 +214,9 @@ async function catat(qr) {
   try {
     const r = await api({ aksi: 'scan', ...sesi, qr });
     tulisHasil(r.sudah ? t('sudah', r.nama) : t('berhasil', r.nama, r.jam), 'ok');
-    navigator.vibrate?.(150);
+    beep(true); navigator.vibrate?.(150);
   } catch (err) {
-    tulisHasil(terjemah(err.message), 'salah');
+    tulisHasil(terjemah(err.message), 'salah'); beep(false);
     terakhir = ''; // boleh dicoba lagi
     await new Promise(ok => setTimeout(ok, 2000));
   }
@@ -300,6 +336,7 @@ function tampil() {
   const guru = !!masuk;
   $('guru').hidden = !guru; $('ortu').hidden = guru;
   $('formLogin').hidden = guru; $('statusLogin').hidden = !guru;
+  $('ddBtn').disabled = guru; // guru hanya bisa membuka kelasnya sendiri
   if (guru) $('siapa').textContent = t('masukGuru', masuk.guru);
   $('bawah').hidden = !guru || !siswa.length || !!aliran;
 }
@@ -320,7 +357,6 @@ function hariIni() {
   return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 }
 $('tanggal').value = hariIni();
-$('nama').value = bacaLokal('guru');
 bangunDD();
 tampil();
 if (bacaKode().length) muatAnak(); else gambarAnak();
