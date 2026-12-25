@@ -43,7 +43,6 @@ button:disabled{opacity:.5}
 .bawah{position:fixed;bottom:0;left:0;right:0;background:var(--kartu);padding:10px 16px;box-shadow:0 -2px 8px #0002}
 .bawah button{display:block;width:100%;max-width:500px;margin:auto}
 #pesan{position:fixed;top:10px;left:16px;right:16px;background:#111827;color:#fff;padding:12px;border-radius:10px;text-align:center;display:none;z-index:9}
-.contoh{background:#fef3c7;color:#78350f;border:1px solid #f59e0b;font-size:13px}
 button.abu{background:var(--lunak);color:var(--teks)}
 .kelasGrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
 .kelasGrid button{background:var(--lunak);color:var(--teks);padding:10px 0}.kelasGrid button.aktif{background:var(--utama);color:#fff}
@@ -67,8 +66,8 @@ video{width:100%;border-radius:12px;background:#000;aspect-ratio:3/4;object-fit:
 .qr{border:1px dashed #6b7280;text-align:center;padding:10px;break-inside:avoid;font-size:13px}
 .qr svg{width:100%;max-width:170px;height:auto}
 .qr img{width:36px;height:36px;object-fit:contain}
-body.memindai #fGuru,body.memindai main>.tab,body.memindai #contoh,body.memindai #bMenu{display:none}
-body.mencetak #panelTambah,body.mencetak #panelSandi,body.mencetak header,body.mencetak .bilah,body.mencetak main,body.mencetak .bawah{display:none}
+body.memindai #bMenu{display:none}
+body.mencetak #panelLaporan,body.mencetak #panelMusik,body.mencetak #panelTambah,body.mencetak #panelSandi,body.mencetak header,body.mencetak .bilah,body.mencetak main,body.mencetak .bawah{display:none}
 @media print{.tanpaCetak,#pesan,#laci,#tirai{display:none!important}body{background:#fff;padding:0}#kartuQR{grid-template-columns:repeat(3,1fr)}}
 /* ---- tampilan penuh layar HP ---- */
 html{-webkit-text-size-adjust:100%}
@@ -116,6 +115,15 @@ main{max-width:none;padding:14px}
 .blokLogin input{background:var(--kartu)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 body.memindai .alat,body.memindai .ringkas{display:none}
+#panelLaporan,#panelMusik{position:fixed;inset:0;background:var(--latar);z-index:4;overflow-y:auto;padding-top:env(safe-area-inset-top)}
+select{width:100%;padding:12px;border:1px solid var(--garis);border-radius:10px;font-size:16px;background:var(--kartu);color:var(--teks)}
+.isi2{display:flex;gap:8px}.isi2 input{flex:1}.isi2 button{flex:none}
+.sedang{text-align:center;margin:14px 0 8px}.sedang b{display:block;font-size:18px}.sedang small{color:var(--redup)}
+#mSeek{width:100%;padding:0;accent-color:var(--utama)}.mWaktu{display:flex;justify-content:space-between;font-size:12px;color:var(--redup)}
+.kendali{display:flex;justify-content:center;gap:14px;margin-top:10px}.kendali button{width:60px;height:60px;border-radius:50%;font-size:22px;padding:0}
+.lagu{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--garis)}
+.lagu button.judul{flex:1;text-align:left;background:none;color:var(--teks);padding:6px 0;font-weight:600}
+.lagu.main button.judul{color:var(--utama)}.lagu .hapus{background:#b91c1c;padding:8px 10px;font-size:12px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -141,11 +149,47 @@ body.memindai .alat,body.memindai .ringkas{display:none}
     <button class="lebar" data-t="simpanSandi"></button>
   </form>
 </main></div>
+<div id="panelLaporan" hidden><main>
+  <form id="fLaporan" class="kartu">
+    <div class="atas"><b data-t="laporan">Laporan</b><button type="button" class="abu" id="bTutupLaporan" data-t="tutup">Tutup</button></div>
+    <p class="kecil" data-t="laporanInfo"></p>
+    <label for="lapKelas" data-t="kelas"></label><select id="lapKelas"></select>
+    <label for="lapBulan" data-t="bulan"></label><input id="lapBulan" type="month" required>
+    <label for="lapKepsek" data-t="kepsek"></label><input id="lapKepsek" maxlength="60" data-t-ph="namaLengkap">
+    <label for="lapKepsekNip">NIP</label><input id="lapKepsekNip" maxlength="30" inputmode="numeric">
+    <label for="lapWali" data-t="wali"></label><input id="lapWali" maxlength="60" data-t-ph="namaLengkap">
+    <label for="lapWaliNip">NIP</label><input id="lapWaliNip" maxlength="30" inputmode="numeric">
+    <label for="sandiLaporan" data-t="sandi"></label><input id="sandiLaporan" type="password" required autocomplete="current-password">
+    <button class="lebar" id="bUnduhLap" data-t="unduhExcel">Unduh Excel</button>
+  </form>
+</main></div>
+<div id="panelMusik" hidden><main>
+  <div class="kartu pemutar">
+    <div class="atas"><b>&#127925; <span data-t="musik"></span></b><button type="button" class="abu" id="bTutupMusik" data-t="tutup">Tutup</button></div>
+    <div class="sedang"><b id="mJudul">-</b><small id="mStatus"></small></div>
+    <input type="range" id="mSeek" min="0" max="1000" value="0" aria-label="Seek">
+    <div class="mWaktu"><span id="mNow">0:00</span><span id="mDur">0:00</span></div>
+    <div class="kendali"><button type="button" class="abu" id="mPrev" aria-label="Prev">&#9198;</button><button type="button" id="mPlay" aria-label="Play">&#9654;</button><button type="button" class="abu" id="mNext" aria-label="Next">&#9197;</button></div>
+  </div>
+  <div class="kartu"><b data-t="daftarLagu"></b><div id="mDaftar"></div></div>
+  <details class="kartu" id="mAdmin"><summary data-t="adminMusik"></summary>
+    <form id="fAdmin">
+      <label for="sandiAdmin" data-t="sandiAdmin"></label><input id="sandiAdmin" type="password" required autocomplete="off">
+      <button class="lebar" data-t="bukaAdmin">Buka</button>
+    </form>
+    <form id="fUnggahLagu" hidden>
+      <p class="kecil" data-t="adminAktif"></p>
+      <label for="lJudul" data-t="judulLagu"></label><input id="lJudul" maxlength="80" required>
+      <label for="lFile" data-t="berkasMp3"></label><input id="lFile" type="file" accept=".mp3,audio/mpeg" required>
+      <button class="lebar" id="bUnggahLagu" data-t="unggahLagu">Unggah</button>
+    </form>
+  </details>
+</main></div>
 <div id="panelTambah" hidden><main>
   <form id="fTambah" class="kartu">
     <div class="atas"><b data-t="tambah">Tambah Siswa</b><button type="button" class="abu" id="bTutupTambah" data-t="tutup">Tutup</button></div>
     <p class="kecil" data-t="petunjuk"></p>
-    <a class="tombol lebar abu" href="contoh_siswa.xlsx" download data-t="unduh"></a>
+    <a class="tombol lebar abu" href="format_siswa.xlsx" download data-t="unduh"></a>
     <label for="sandiTambah" data-t="sandi"></label><input id="sandiTambah" type="password" required autocomplete="current-password">
     <label for="fileSiswa" data-t="pilihFile"></label><input id="fileSiswa" type="file" accept=".xlsx,.csv">
     <div id="pratinjau"></div>
@@ -156,15 +200,10 @@ body.memindai .alat,body.memindai .ringkas{display:none}
   <div class="atas"><b data-t="menu">Menu</b><button type="button" class="abu" id="bTutupMenu" data-t="tutup">Tutup</button></div>
   <div class="blokLogin">
     <div id="formLogin">
-      <b>&#128272; <span data-t="loginMenu"></span></b>
-      <div class="tab"><button type="button" id="tGuru" class="aktif" data-t="guru">Guru</button><button type="button" id="tOrtu" data-t="ortu">Orang Tua</button></div>
+      <b>&#128272; <span data-t="loginGuru"></span></b>
       <form id="fGuru">
         <label for="nama" data-t="namaGuru"></label><input id="nama" required maxlength="50" autocomplete="name">
         <label for="sandi" data-t="sandi"></label><input id="sandi" type="password" required autocomplete="current-password">
-        <button class="lebar" data-t="masuk">Masuk</button>
-      </form>
-      <form id="fOrtu" hidden>
-        <label for="kode" data-t="kodeAnak"></label><input id="kode" required autocapitalize="characters" autocomplete="off">
         <button class="lebar" data-t="masuk">Masuk</button>
       </form>
     </div>
@@ -173,7 +212,9 @@ body.memindai .alat,body.memindai .ringkas{display:none}
       <button type="button" class="lebar abu" id="bKeluar" data-t="keluar">Keluar</button>
     </div>
   </div>
-  <button type="button" class="lebar" id="bTambah">&#10133; <span data-t="tambah">Tambah Siswa</span></button>
+  <button type="button" class="lebar" id="bLaporan">&#128202; <span data-t="laporan">Laporan</span></button>
+  <button type="button" class="lebar" id="bMusik">&#127925; <span data-t="musik">Pemutar MP3</span></button>
+  <button type="button" class="lebar abu" id="bTambah">&#10133; <span data-t="tambah">Tambah Siswa</span></button>
   <button type="button" class="lebar abu" id="bSandi">&#128274; <span data-t="gantiSandi">Ganti Kata Sandi</span></button>
   <details><summary>&#9881;&#65039; <span data-t="setting"></span></summary>
     <label data-t="bahasa"></label><div class="opsi"><button type="button" data-atur="bahasa" data-nilai="id">Bahasa Indonesia</button><button type="button" data-atur="bahasa" data-nilai="en">English</button></div>
@@ -183,19 +224,14 @@ body.memindai .alat,body.memindai .ringkas{display:none}
   <details><summary>&#10067; <span data-t="bantuan"></span></summary>
     <details><summary data-t="loginJudul"></summary><ol data-daftar="login"></ol></details>
     <details><summary data-t="qrJudul"></summary><ol data-daftar="qr"></ol></details>
+    <details><summary data-t="laporanJudul"></summary><ol data-daftar="laporanBantu"></ol></details>
+    <details><summary data-t="musikJudul"></summary><ol data-daftar="musikBantu"></ol></details>
   </details>
   <details><summary>&#8505;&#65039; <span data-t="tentang"></span></summary>
     <p><b>Absensi Siswa</b><br>SD Negeri 024 Galang</p><p data-t="dibuat">Dibuat oleh Mr. Xnaini</p>
   </details>
 </aside>
 <main>
-  <section id="tamu" class="kartu hero">
-    <img src="logo.png" alt="">
-    <h2 data-t="selamat"></h2>
-    <p data-t="tamuInfo"></p>
-    <button type="button" class="lebar" id="bMasuk" data-t="masuk">Masuk</button>
-  </section>
-
   <section id="guru" hidden>
     <div class="kartu alat">
       <div>
@@ -224,7 +260,19 @@ body.memindai .alat,body.memindai .ringkas{display:none}
     <div id="daftar"></div>
   </section>
 
-  <section id="ortu" hidden><div id="hasil"></div></section>
+  <section id="ortu">
+    <div id="anakKosong" class="kartu hero">
+      <img src="logo.png" alt="">
+      <h2 data-t="selamat"></h2>
+      <p data-t="tamuInfo"></p>
+    </div>
+    <div id="hasil"></div>
+    <form id="fOrtu" class="kartu">
+      <label for="kode" data-t="kodeAnak"></label>
+      <div class="isi2"><input id="kode" required autocapitalize="characters" autocomplete="off" maxlength="20"><button data-t="tambahAnak">Tambah</button></div>
+    </form>
+    <button type="button" class="lebar abu" id="bSegarkan" data-t="segarkan" hidden>Segarkan</button>
+  </section>
 </main>
 <div class="bawah" id="bawah" hidden><button id="simpan" data-t="simpan">Simpan absensi</button></div>
 <section id="cetak" hidden><p class="tanpaCetak"><button type="button" id="bPrint" data-t="cetak">Cetak</button> <button type="button" id="bTutup" class="abu" data-t="kembali">Kembali</button></p><div id="kartuQR"></div></section>
@@ -235,5 +283,8 @@ body.memindai .alat,body.memindai .ringkas{display:none}
 <script src="ui.js"></script>
 <script src="app.js"></script>
 <script src="siswa.js"></script>
+<script src="xlsx.js"></script>
+<script src="laporan.js"></script>
+<script src="musik.js"></script>
 </body>
 </html>

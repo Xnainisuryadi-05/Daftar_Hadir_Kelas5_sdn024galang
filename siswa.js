@@ -1,14 +1,14 @@
 /* Menu Tambah Siswa: unggah file Excel (.xlsx) atau CSV */
 Object.assign(TEKS.id, {
-  tambah: 'Tambah Siswa', unduh: 'Unduh contoh format Excel', pilihFile: 'Pilih file (.xlsx atau .csv)', unggah: 'Simpan ke Spreadsheet',
-  petunjuk: 'Isi contoh format, satu baris per siswa. Kolom wajib: NIS, Nama Siswa, Kelas (1A-6B).',
+  tambah: 'Tambah Siswa', unduh: 'Unduh format Excel', pilihFile: 'Pilih file (.xlsx atau .csv)', unggah: 'Simpan ke Spreadsheet',
+  petunjuk: 'Isi format Excel, satu baris per siswa. Kolom wajib: NIS, Nama Siswa, Kelas (1A-6B).',
   siap: '{0} siswa siap disimpan, {1} baris bermasalah', baris: 'Baris {0}: {1}', eWajib: 'NIS atau nama kosong', eKelas: 'kelas harus 1A sampai 6B', eDobel: 'NIS dobel di file',
   eFile: 'File tidak bisa dibaca. Pakai format .xlsx atau .csv.', eJudul: 'Judul kolom NIS, Nama Siswa, dan Kelas tidak ditemukan.', eBanyak: 'Maksimal 200 siswa per file.',
   hasilTambah: '{0} siswa ditambahkan. {1} dilewati karena NIS sudah ada.', versiLama: 'Perbarui Code.gs di Apps Script, lalu terbitkan New version.'
 });
 Object.assign(TEKS.en, {
   tambah: 'Add Students', unduh: 'Download the Excel template', pilihFile: 'Choose a file (.xlsx or .csv)', unggah: 'Save to Spreadsheet',
-  petunjuk: 'Fill in the template, one row per student. Required columns: NIS, Nama Siswa, Kelas (1A-6B).',
+  petunjuk: 'Fill in the Excel template, one row per student. Required columns: NIS, Nama Siswa, Kelas (1A-6B).',
   siap: '{0} students ready to save, {1} rows with problems', baris: 'Row {0}: {1}', eWajib: 'NIS or name is empty', eKelas: 'class must be 1A to 6B', eDobel: 'duplicate NIS in the file',
   eFile: 'Cannot read the file. Use .xlsx or .csv.', eJudul: 'Column headings NIS, Nama Siswa, and Kelas were not found.', eBanyak: 'At most 200 students per file.',
   hasilTambah: '{0} students added. {1} skipped because the NIS already exists.', versiLama: 'Update Code.gs in Apps Script, then deploy a New version.'

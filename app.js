@@ -13,53 +13,12 @@ function pesan(t) {
 }
 
 async function api(data) {
-  // Login contoh tetap aktif untuk latihan dan untuk peninjau Play Store
-  if (!API_URL || data.sandi === 'contoh' || String(data.kode).startsWith('CONTOH')) return contoh(data);
+  if (!API_URL) throw new Error('NO_API');
   // text/plain supaya Apps Script tidak menolak permintaan (CORS)
   const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data) });
   const j = await r.json();
   if (!j.ok) throw new Error(j.pesan);
   return j;
-}
-
-/* ---------- Mode contoh ---------- */
-const memori = {};
-const contohSiswa = KELAS_SAH.flatMap(k => [1, 2, 3, 4].map(i => ({
-  kelas: k, nis: k + i, nama: `Siswa Contoh ${k}-${i}`, ortu: 'Orang Tua', hp: '',
-  kode: k === '5A' ? `CONTOH0${i}` : `CONTOH${k}${i}`, qr: `DEMO-${k}-${i}`
-})));
-function contoh(q) {
-  if (q.aksi === 'ortu') {
-    const s = contohSiswa.find(x => x.kode === q.kode);
-    if (!s) throw new Error('Kode tidak ditemukan');
-    const riwayat = Object.keys(memori).sort().reverse()
-      .filter(t => memori[t][s.nis]).map(t => ({ tanggal: t, ...memori[t][s.nis] }));
-    return { nama: s.nama, kelas: s.kelas, riwayat };
-  }
-  if (q.sandi !== 'contoh') throw new Error('Kata sandi salah');
-  if (q.aksi === 'gantisandi') throw new Error('Mode contoh: kata sandi tidak bisa diubah');
-  if (q.aksi === 'tambah') {
-    const baru = q.siswa.filter(s => !contohSiswa.some(x => x.nis === s.nis));
-    baru.forEach(s => contohSiswa.push({ ...s, hp: '', kode: 'CONTOHX' + contohSiswa.length, qr: 'DEMO-' + s.nis }));
-    return { tambah: baru.length, lewati: q.siswa.length - baru.length };
-  }
-  if (q.aksi === 'simpan') {
-    const hari = memori[q.tanggal] ||= {};
-    q.data.forEach(d => hari[d.nis] = { status: d.status, ket: d.ket });
-    return { jumlah: q.data.length, email: 0 };
-  }
-  if (q.aksi === 'scan') {
-    const s = contohSiswa.find(x => x.qr === q.qr);
-    if (!s) throw new Error('Kartu tidak dikenal');
-    if (s.kelas !== q.kelas) throw new Error(`${s.nama} bukan siswa kelas ${q.kelas}`);
-    const hari = memori[hariIni()] ||= {};
-    if (hari[s.nis]?.status === 'Hadir') return { nama: s.nama, sudah: true };
-    const jam = new Date().toTimeString().slice(0, 5);
-    hari[s.nis] = { status: 'Hadir', ket: 'Scan QR ' + jam };
-    return { nama: s.nama, jam };
-  }
-  return { siswa: contohSiswa.filter(s => s.kelas === q.kelas)
-    .map(s => ({ ...s, status: '', ket: '', ...(memori[q.tanggal] || {})[s.nis] })) };
 }
 
 /* ---------- Guru ---------- */
@@ -281,56 +240,79 @@ $('simpan').onclick = async () => {
 };
 addEventListener('beforeunload', e => { if (berubah) e.preventDefault(); });
 
-/* ---------- Orang tua ---------- */
-let dataAnak = null;
+/* ---------- Orang tua (tanpa login) ---------- */
+let anak = [], muatTerakhir = 0;
+function bacaKode() {
+  let a = [];
+  try { a = JSON.parse(bacaLokal('kodeAnak') || '[]'); } catch (e) {}
+  if (!Array.isArray(a)) a = [];
+  const lama = bacaLokal('kode'); // versi lama menyimpan satu kode
+  if (lama && !a.includes(lama)) a.push(lama);
+  return [...new Set(a.filter(x => typeof x === 'string' && x))].slice(0, 8);
+}
+function simpanKode(a) { simpanLokal('kodeAnak', JSON.stringify(a)); simpanLokal('kode', ''); }
+
 function gambarAnak() {
-  const r = dataAnak;
-  if (!r) return;
+  $('anakKosong').hidden = anak.length > 0;
+  $('bSegarkan').hidden = !anak.length;
   const bulan = hariIni().slice(0, 7);
-  const hitung = s => r.riwayat.filter(x => x.tanggal.startsWith(bulan) && x.status === s).length;
-  $('hasil').innerHTML = `<div class="kartu"><b>${esc(r.nama)}</b> <span class="kecil">${t('kelas')} ${esc(r.kelas)}</span><p class="kecil">${t('bulanIni')}</p>
-    <div class="angka">${STATUS.map(s => `<div><b>${hitung(s)}</b>${t(s)}</div>`).join('')}</div></div>
-    <div class="kartu">${r.riwayat.slice(0, 40).map(x => `<div class="baris"><span>${esc(x.tanggal)}</span><span><b>${esc(t(x.status))}</b> <span class="kecil">${esc(x.ket)}</span></span></div>`).join('') || t('belumAda')}</div>`;
+  $('hasil').innerHTML = anak.map((a, i) => {
+    if (!a.data) return `<div class="kartu"><b>${esc(a.kode)}</b><p class="kecil">${esc(t('gagalMuat', a.kode, terjemah(a.galat)))}</p><button type="button" class="abu" data-hapus="${i}">${t('hapusAnak')}</button></div>`;
+    const r = a.data, hitung = s => r.riwayat.filter(x => x.tanggal.startsWith(bulan) && x.status === s).length;
+    return `<div class="kartu"><div class="sbaris"><span class="avatar">${esc((r.nama || '?')[0])}</span><div><b>${esc(r.nama)}</b><br><span class="kecil">${t('kelas')} ${esc(r.kelas)} · ${t('bulanIni')}</span></div></div>
+      <div class="angka" style="margin-top:10px">${STATUS.map(s => `<div><b>${hitung(s)}</b>${t(s)}</div>`).join('')}</div>
+      <details><summary class="kecil" style="margin-top:8px">${t('riwayat')}</summary>${r.riwayat.slice(0, 30).map(x => `<div class="baris"><span>${esc(x.tanggal)}</span><span><b>${esc(t(x.status))}</b> <span class="kecil">${esc(x.ket)}</span></span></div>`).join('') || `<p class="kecil">${t('belumAda')}</p>`}</details>
+      <button type="button" class="abu" style="margin-top:8px;padding:8px 12px;font-size:13px" data-hapus="${i}">${t('hapusAnak')}</button></div>`;
+  }).join('');
+}
+async function muatAnak() {
+  const kode = bacaKode();
+  muatTerakhir = Date.now();
+  anak = await Promise.all(kode.map(async k => {
+    try { return { kode: k, data: await api({ aksi: 'ortu', kode: k }) }; }
+    catch (err) { return { kode: k, galat: err.message }; }
+  }));
+  gambarAnak();
 }
 $('fOrtu').onsubmit = async e => {
   e.preventDefault();
   const kode = $('kode').value.trim().toUpperCase();
+  if (anak.some(a => a.kode === kode)) return pesan(t('sudahAda'));
+  const tombol = e.submitter; tombol.disabled = true;
   try {
-    const r = await api({ aksi: 'ortu', kode });
-    simpanLokal('kode', kode);
-    dataAnak = r; masuk = { peran: 'ortu', nama: r.nama };
-    gambarAnak(); tampil(); bukaMenu(false);
+    const data = await api({ aksi: 'ortu', kode });
+    anak.push({ kode, data }); simpanKode(anak.map(a => a.kode));
+    $('kode').value = ''; gambarAnak();
   } catch (err) { pesan(terjemah(err.message)); }
+  tombol.disabled = false;
 };
+$('hasil').onclick = e => {
+  const b = e.target.closest('[data-hapus]');
+  if (!b || !confirm(t('hapusTanya'))) return;
+  anak.splice(Number(b.dataset.hapus), 1); simpanKode(anak.map(a => a.kode)); gambarAnak();
+};
+$('bSegarkan').onclick = muatAnak;
+document.addEventListener('visibilitychange', () => { if (!document.hidden && anak.length && Date.now() - muatTerakhir > 60000) muatAnak(); });
 
 /* ---------- Umum ---------- */
-function tabLogin(guru) {
-  $('fGuru').hidden = !guru; $('fOrtu').hidden = guru;
-  $('tGuru').classList.toggle('aktif', guru); $('tOrtu').classList.toggle('aktif', !guru);
-  simpanLokal('tab', guru ? 'guru' : 'ortu');
-}
-$('tGuru').onclick = () => tabLogin(true);
-$('tOrtu').onclick = () => tabLogin(false);
-
-// Atur tampilan sesuai status login
+// Atur tampilan: orang tua (tanpa login) atau guru (setelah login)
 function tampil() {
-  const peran = masuk ? masuk.peran : '';
-  $('tamu').hidden = !!peran; $('guru').hidden = peran !== 'guru'; $('ortu').hidden = peran !== 'ortu';
-  $('formLogin').hidden = !!peran; $('statusLogin').hidden = !peran;
-  if (peran) $('siapa').textContent = peran === 'guru' ? t('masukGuru', masuk.guru) : t('masukOrtu', masuk.nama);
-  $('bawah').hidden = peran !== 'guru' || !siswa.length || !!aliran;
+  const guru = !!masuk;
+  $('guru').hidden = !guru; $('ortu').hidden = guru;
+  $('formLogin').hidden = guru; $('statusLogin').hidden = !guru;
+  if (guru) $('siapa').textContent = t('masukGuru', masuk.guru);
+  $('bawah').hidden = !guru || !siswa.length || !!aliran;
 }
 
 function keluar() {
-  tutupKamera(); masuk = null; siswa = []; sesi = null; berubah = false; dataAnak = null;
-  $('daftar').innerHTML = ''; $('hasil').innerHTML = ''; $('menu').hidden = true;
+  tutupKamera(); masuk = null; siswa = []; sesi = null; berubah = false;
+  $('daftar').innerHTML = ''; $('menu').hidden = true;
   tampil();
 }
 $('bKeluar').onclick = () => {
   if (berubah && !confirm(t('keluarUbah'))) return;
   keluar(); bukaMenu(false);
 };
-$('bMasuk').onclick = () => bukaMenu(true);
 addEventListener('bahasa', tampil);
 
 function hariIni() {
@@ -339,8 +321,7 @@ function hariIni() {
 }
 $('tanggal').value = hariIni();
 $('nama').value = bacaLokal('guru');
-$('kode').value = bacaLokal('kode');
 bangunDD();
-tabLogin(bacaLokal('tab') !== 'ortu');
 tampil();
+if (bacaKode().length) muatAnak(); else gambarAnak();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

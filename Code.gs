@@ -8,6 +8,7 @@ const STATUS = ['Hadir', 'Sakit', 'Izin', 'Alpa'];
 const HEADER = {
   Siswa:   ['NIS', 'Nama Siswa', 'Nama Orang Tua', 'No HP Orang Tua', 'Email Orang Tua', 'Kode Orang Tua', 'Kelas', 'Kode QR'],
   Absensi: ['Tanggal', 'NIS', 'Nama Siswa', 'Status', 'Keterangan', 'Waktu Simpan', 'Guru', 'Kelas'],
+  Musik:   ['ID', 'Judul', 'File ID', 'Ukuran KB', 'Diunggah', 'Pengunggah'],
   Rekap:   ['Bulan', 'NIS', 'Nama Siswa', 'Hadir', 'Sakit', 'Izin', 'Alpa', '% Kehadiran', 'Kelas']
 };
 
@@ -16,6 +17,7 @@ function onOpen() {
     .addItem('1. Siapkan lembar', 'setup')
     .addItem('2. Atur kata sandi guru', 'aturSandi')
     .addItem('3. Buat kode orang tua dan QR', 'buatKode')
+    .addItem('4. Atur kata sandi admin (musik)', 'aturSandiAdmin')
     .addItem('Perbarui rekap bulan ini', 'rekapBulanIni')
     .addToUi();
 }
@@ -40,6 +42,17 @@ function aturSandi() {
   if (s.length < 8) return ui.alert('Terlalu pendek, minimal 8 karakter.');
   PropertiesService.getScriptProperties().setProperty('SANDI', s);
   ui.alert('Kata sandi disimpan.');
+}
+
+function aturSandiAdmin() {
+  const ui = SpreadsheetApp.getUi();
+  const r = ui.prompt('Kata sandi admin (untuk unggah musik)', 'Minimal 8 karakter, berbeda dari sandi guru:', ui.ButtonSet.OK_CANCEL);
+  if (r.getSelectedButton() !== ui.Button.OK) return;
+  const s = r.getResponseText().trim();
+  if (s.length < 8) return ui.alert('Terlalu pendek, minimal 8 karakter.');
+  if (s === PropertiesService.getScriptProperties().getProperty('SANDI')) return ui.alert('Harus berbeda dari sandi guru.');
+  PropertiesService.getScriptProperties().setProperty('SANDI_ADMIN', s);
+  ui.alert('Kata sandi admin disimpan.');
 }
 
 function buatKode() {
@@ -70,8 +83,16 @@ function doPost(e) {
   try {
     const q = JSON.parse(e.postData.contents);
     if (q.aksi === 'ortu') return json_(ortu_(q));
+    if (q.aksi === 'lagu_daftar') return json_(laguDaftar_());
+    if (q.aksi === 'lagu_ambil') return json_(laguAmbil_(q));
+    if (q.aksi === 'lagu_unggah' || q.aksi === 'lagu_hapus' || q.aksi === 'admin_cek') {
+      cekAdmin_(q.sandiAdmin);
+      if (q.aksi === 'admin_cek') return json_({ ok: true });
+      return json_(q.aksi === 'lagu_unggah' ? laguUnggah_(q) : laguHapus_(q));
+    }
     cekSandi_(q.sandi);
     if (q.aksi === 'gantisandi') return json_(gantiSandi_(q));
+    if (q.aksi === 'laporan') return json_(laporan_(q));
     if (q.aksi === 'kelas') return json_(kelas_(q));
     if (q.aksi === 'simpan') return json_(simpan_(q));
     if (q.aksi === 'scan') return json_(scan_(q));
@@ -91,6 +112,88 @@ function cekSandi_(sandi) {
   if (String(sandi) !== benar) {
     cache.put('gagal', String(gagal + 1), 900);
     throw new Error('Kata sandi salah');
+  }
+}
+
+function cekAdmin_(sandi) {
+  const cache = CacheService.getScriptCache();
+  const gagal = Number(cache.get('gagalAdmin') || 0);
+  if (gagal >= 10) throw new Error('Terlalu banyak percobaan. Coba lagi 15 menit lagi.');
+  const benar = PropertiesService.getScriptProperties().getProperty('SANDI_ADMIN');
+  if (!benar) throw new Error('Kata sandi admin belum diatur di Spreadsheet.');
+  if (String(sandi) !== benar) {
+    cache.put('gagalAdmin', String(gagal + 1), 900);
+    throw new Error('Kata sandi admin salah');
+  }
+}
+
+/* ---------- Laporan bulanan ---------- */
+function laporan_(q) {
+  const kelas = kelasSah_(q.kelas);
+  const bulan = String(q.bulan || '');
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(bulan)) throw new Error('Bulan tidak sah');
+  const siswa = baca_('Siswa').filter(function (r) { return r[0] && rapikan_(r[6]) === kelas; })
+    .map(function (r) { return { nis: String(r[0]), nama: r[1] }; });
+  const ada = {};
+  siswa.forEach(function (x) { ada[x.nis] = true; });
+  const catatan = baca_('Absensi').filter(function (r) { return ada[String(r[1])] && tgl_(r[0]).slice(0, 7) === bulan; })
+    .map(function (r) { return { nis: String(r[1]), tanggal: tgl_(r[0]), status: r[3] }; });
+  return { ok: true, kelas: kelas, bulan: bulan, siswa: siswa, catatan: catatan };
+}
+
+/* ---------- Pemutar MP3 ---------- */
+const MAKS_MP3 = 8 * 1024 * 1024;
+function folderMusik_() {
+  const it = DriveApp.getFoldersByName('Musik Absensi SDN024');
+  return it.hasNext() ? it.next() : DriveApp.createFolder('Musik Absensi SDN024');
+}
+function laguDaftar_() {
+  return { ok: true, lagu: baca_('Musik').filter(function (r) { return r[0]; })
+    .map(function (r) { return { id: String(r[0]), judul: r[1], kb: Number(r[3]) || 0 }; }) };
+}
+function laguAmbil_(q) {
+  const baris = baca_('Musik').filter(function (r) { return String(r[0]) === String(q.id); })[0];
+  if (!baris) throw new Error('Lagu tidak ditemukan');
+  const blob = DriveApp.getFileById(baris[2]).getBlob();
+  return { ok: true, judul: baris[1], data: Utilities.base64Encode(blob.getBytes()) };
+}
+function laguUnggah_(q) {
+  const judul = aman_(String(q.judul || '').trim()).slice(0, 80);
+  if (!judul) throw new Error('Judul lagu kosong');
+  const bytes = Utilities.base64Decode(String(q.data || ''));
+  if (!bytes.length || bytes.length > MAKS_MP3) throw new Error('Ukuran file maksimal 8 MB');
+  const b = bytes.map(function (x) { return x & 255; });
+  const mp3 = (b[0] === 0x49 && b[1] === 0x44 && b[2] === 0x33) || (b[0] === 0xFF && (b[1] & 0xE0) === 0xE0);
+  if (!mp3) throw new Error('File bukan MP3');
+  const kunci = LockService.getScriptLock();
+  kunci.waitLock(20000);
+  try {
+    const id = 'L' + new Date().getTime();
+    const berkas = folderMusik_().createFile(Utilities.newBlob(bytes, 'audio/mpeg', id + '.mp3'));
+    const sh = lembar_('Musik');
+    const baris = Math.max(sh.getLastRow(), 1) + 1;
+    sh.getRange(baris, 1, 1, 6).setNumberFormat('@').setValues([[id, judul, berkas.getId(),
+      String(Math.round(bytes.length / 1024)), Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm'), 'Admin']]);
+    return { ok: true, id: id };
+  } finally {
+    kunci.releaseLock();
+  }
+}
+function laguHapus_(q) {
+  const kunci = LockService.getScriptLock();
+  kunci.waitLock(20000);
+  try {
+    const data = baca_('Musik');
+    for (let i = 0; i < data.length; i++) {
+      if (String(data[i][0]) === String(q.id)) {
+        try { DriveApp.getFileById(data[i][2]).setTrashed(true); } catch (err) { console.warn(err.message); }
+        lembar_('Musik').deleteRow(i + 2);
+        return { ok: true };
+      }
+    }
+    throw new Error('Lagu tidak ditemukan');
+  } finally {
+    kunci.releaseLock();
   }
 }
 
