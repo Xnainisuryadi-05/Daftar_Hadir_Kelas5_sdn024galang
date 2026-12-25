@@ -98,8 +98,12 @@ async function muat(q) {
 // Muat daftar kelas terpilih (otomatis saat ganti kelas atau tanggal)
 async function bukaDaftar() {
   if (!masuk || masuk.peran !== 'guru') return;
-  try { tutupKamera(); await muat({ sandi: masuk.sandi, tanggal: $('tanggal').value, guru: masuk.guru, kelas }); }
+  try { tutupKamera(); await muat({ sandi: masuk.sandi, tanggal: $('tanggal').value, guru: masuk.guru, kelas }); mulaiOtomatis(); }
   catch (err) { pesan(terjemah(err.message)); }
+}
+// Kamera langsung menyala untuk hari ini: kartu QR terbaca otomatis tanpa menekan tombol
+function mulaiOtomatis() {
+  if (masuk && sesi && !berubah && !aliran && sesi.tanggal === hariIni() && !document.hidden) bukaKamera();
 }
 $('tanggal').onchange = () => {
   if (berubah && !confirm(t('muatUlang'))) { $('tanggal').value = sesi ? sesi.tanggal : hariIni(); return; }
@@ -129,6 +133,7 @@ $('fGuru').onsubmit = async e => {
     masuk = { peran: 'guru', sandi: q.sandi, guru: q.guru };
     simpanLokal('kelas', k); $('sandi').value = '';
     bangunDD(); tampil(); bukaMenu(false);
+    siapkanAudio(); mulaiOtomatis();
   } catch (err) { kelas = sebelum; pesan(terjemah(err.message)); }
   tombol.disabled = false;
 };
@@ -164,7 +169,8 @@ async function bukaKamera() {
   tutupKamera();
   const ini = giliran;
   try {
-    const a = await navigator.mediaDevices.getUserMedia({ video: { facingMode: arah }, audio: false });
+    const a = await navigator.mediaDevices.getUserMedia({ video: { facingMode: arah, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } }, audio: false });
+    try { await a.getVideoTracks()[0].applyConstraints({ advanced: [{ focusMode: 'continuous' }] }); } catch (e) { /* tidak semua kamera mendukung */ }
     if (ini !== giliran) return a.getTracks().forEach(t => t.stop());
     aliran = a;
     $('video').srcObject = a;
@@ -189,18 +195,33 @@ function tutupKamera() {
   $('daftar').hidden = false;
 }
 
-function baca(ini) {
+// Pembaca cepat: BarcodeDetector bawaan browser bila ada, jsQR sebagai cadangan; ~15 kali per detik
+const pembaca = 'BarcodeDetector' in window ? new BarcodeDetector({ formats: ['qr_code'] }) : null;
+let bacaan = 0;
+async function baca(ini) {
   if (ini !== giliran) return;
   const v = $('video');
-  if (!sibuk && v.videoWidth) {
-    const skala = Math.min(1, 640 / v.videoWidth);
-    kanvas.width = v.videoWidth * skala; kanvas.height = v.videoHeight * skala;
-    const c = kanvas.getContext('2d', { willReadFrequently: true });
-    c.drawImage(v, 0, 0, kanvas.width, kanvas.height);
-    const hasil = jsQR(c.getImageData(0, 0, kanvas.width, kanvas.height).data, kanvas.width, kanvas.height);
-    if (hasil && hasil.data && (hasil.data !== terakhir || Date.now() - waktuTerakhir > 8000)) catat(hasil.data);
+  if (!sibuk && v.videoWidth && v.readyState >= 2) {
+    let teks = '';
+    try {
+      if (pembaca) {
+        const h = await pembaca.detect(v);
+        if (h.length) teks = h[0].rawValue;
+      }
+      // jsQR juga dicoba bila bawaan browser tidak menemukan apa-apa (tiap 2 putaran)
+      if (!teks && (!pembaca || ++bacaan % 2 === 0)) {
+        const skala = Math.min(1, 800 / v.videoWidth);
+        kanvas.width = Math.round(v.videoWidth * skala); kanvas.height = Math.round(v.videoHeight * skala);
+        const c = kanvas.getContext('2d', { willReadFrequently: true });
+        c.drawImage(v, 0, 0, kanvas.width, kanvas.height);
+        const hasil = jsQR(c.getImageData(0, 0, kanvas.width, kanvas.height).data, kanvas.width, kanvas.height, { inversionAttempts: 'attemptBoth' });
+        if (hasil && hasil.data) teks = hasil.data;
+      }
+    } catch (e) { /* bingkai gagal dibaca, coba lagi */ }
+    if (ini !== giliran) return;
+    if (teks && (teks !== terakhir || Date.now() - waktuTerakhir > 5000)) catat(teks);
   }
-  setTimeout(() => baca(ini), 200);
+  setTimeout(() => baca(ini), 60);
 }
 
 function tulisHasil(teks, jenis) {
