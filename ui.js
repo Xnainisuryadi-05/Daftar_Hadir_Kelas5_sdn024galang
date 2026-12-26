@@ -7,7 +7,7 @@ const TEKS = {
   id: {
     judul: 'ABSENSI SISWA',
     guru: 'Guru', ortu: 'Orang Tua', pilihKelas: 'Pilih kelas', kelas: 'Kelas', namaGuru: 'Nama guru', guruKelas: 'Guru kelas', sandiAdmin: 'Kata sandi admin', sandi: 'Kata sandi', tanggal: 'Tanggal', buka: 'Buka daftar siswa',
-    mulaiScan: 'Mulai scan QR', cetakQR: 'Cetak kartu QR', arahkan: 'Arahkan kartu QR ke kamera', ganti: 'Ganti kamera', selesai: 'Selesai scan',
+    mulaiScan: 'Mulai scan QR', cetakQR: 'Cetak kartu QR', arahkan: 'Arahkan kartu QR ke kamera, otomatis terbaca', ganti: 'Ganti kamera', selesai: 'Selesai scan', matikanKamera: 'Matikan kamera',
     kodeAnak: 'Kode anak (dari wali kelas)', lihat: 'Lihat kehadiran', simpan: 'Simpan absensi', cetak: 'Cetak', kembali: 'Kembali',
     Hadir: 'Hadir', Sakit: 'Sakit', Izin: 'Izin', Alpa: 'Alpa', ket: 'Keterangan (boleh kosong)', wa: 'Kabari orang tua via WhatsApp',
     kosong: 'Belum ada siswa kelas ini di lembar Siswa.', tanpaQR: 'Belum ada kode QR', bulanIni: 'Bulan ini', belumAda: 'Belum ada data.',
@@ -24,7 +24,7 @@ const TEKS = {
   en: {
     judul: 'STUDENT ATTENDANCE',
     guru: 'Teacher', ortu: 'Parent', pilihKelas: 'Choose class', kelas: 'Class', namaGuru: 'Teacher name', guruKelas: 'Class teacher', sandiAdmin: 'Admin password', sandi: 'Password', tanggal: 'Date', buka: 'Open student list',
-    mulaiScan: 'Start QR scan', cetakQR: 'Print QR cards', arahkan: 'Point the QR card at the camera', ganti: 'Switch camera', selesai: 'Finish scanning',
+    mulaiScan: 'Start QR scan', cetakQR: 'Print QR cards', arahkan: 'Point the QR card at the camera', ganti: 'Switch camera', selesai: 'Finish scanning', matikanKamera: 'Turn off camera',
     kodeAnak: 'Child code (from homeroom teacher)', lihat: 'View attendance', simpan: 'Save attendance', cetak: 'Print', kembali: 'Back',
     Hadir: 'Present', Sakit: 'Sick', Izin: 'Excused', Alpa: 'Absent', ket: 'Note (optional)', wa: 'Notify parent via WhatsApp',
     kosong: 'No students of this class in the Siswa sheet yet.', tanpaQR: 'No QR code yet', bulanIni: 'This month', belumAda: 'No data yet.',

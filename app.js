@@ -133,7 +133,7 @@ $('fGuru').onsubmit = async e => {
     masuk = { peran: 'guru', sandi: q.sandi, guru: q.guru };
     simpanLokal('kelas', k); $('sandi').value = '';
     bangunDD(); tampil(); bukaMenu(false);
-    siapkanAudio(); mulaiOtomatis();
+    siapkanAudio(); dimatikan = false; mulaiOtomatis();
   } catch (err) { kelas = sebelum; pesan(terjemah(err.message)); }
   tombol.disabled = false;
 };
@@ -177,8 +177,7 @@ async function bukaKamera() {
     await $('video').play();
     $('pemindai').hidden = false;
     document.body.classList.add('memindai');
-    scrollTo(0, 0);
-    $('menu').hidden = $('daftar').hidden = $('bawah').hidden = true;
+    $('bScan').hidden = true;
     baca(ini);
   } catch (err) {
     selesaiScan();
@@ -193,6 +192,7 @@ function tutupKamera() {
   $('pemindai').hidden = true;
   document.body.classList.remove('memindai');
   $('daftar').hidden = false;
+  $('bScan').hidden = !sesi || sesi.tanggal !== hariIni();
 }
 
 // Pembaca cepat: BarcodeDetector bawaan browser bila ada, jsQR sebagai cadangan; ~15 kali per detik
@@ -235,6 +235,9 @@ async function catat(qr) {
   try {
     const r = await api({ aksi: 'scan', ...sesi, qr });
     tulisHasil(r.sudah ? t('sudah', r.nama) : t('berhasil', r.nama, r.jam), 'ok');
+    // daftar di bawah kamera langsung ikut berubah, tanpa perlu menekan tombol apa pun
+    const s = siswa.find(x => x.qr === qr);
+    if (s) { s.status = 'Hadir'; s.tersimpan = true; if (!r.sudah && !s.ket) s.ket = 'Scan QR ' + r.jam; gambar(); }
     beep(true); navigator.vibrate?.(150);
   } catch (err) {
     tulisHasil(terjemah(err.message), 'salah'); beep(false);
@@ -244,21 +247,19 @@ async function catat(qr) {
   waktuTerakhir = Date.now(); sibuk = false;
 }
 
-async function selesaiScan() {
+function selesaiScan() {
   tutupKamera();
   tulisHasil(t('arahkan'));
-  if (!sesi) return;
-  $('menu').hidden = false;
-  try { await muat(sesi); } catch (err) { pesan(terjemah(err.message)); }
 }
 
-$('bScan').onclick = () => {
-  if (berubah) return pesan(t('simpanDulu'));
-  bukaKamera();
-};
+let dimatikan = false;
+$('bScan').onclick = () => { dimatikan = false; bukaKamera(); };
 $('bBalik').onclick = () => { arah = arah === 'user' ? 'environment' : 'user'; bukaKamera(); };
-$('bSelesai').onclick = selesaiScan;
-document.addEventListener('visibilitychange', () => { if (document.hidden && aliran) selesaiScan(); });
+$('bSelesai').onclick = () => { dimatikan = true; selesaiScan(); };
+// Kamera mati saat aplikasi di latar belakang, menyala lagi sendiri saat kembali
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { if (aliran) selesaiScan(); } else if (!dimatikan) mulaiOtomatis();
+});
 
 /* ---------- Kartu QR ---------- */
 $('bKartu').onclick = () => {
@@ -359,7 +360,7 @@ function tampil() {
   $('formLogin').hidden = guru; $('statusLogin').hidden = !guru;
   $('ddBtn').disabled = guru; // guru hanya bisa membuka kelasnya sendiri
   if (guru) $('siapa').textContent = t('masukGuru', masuk.guru);
-  $('bawah').hidden = !guru || !siswa.length || !!aliran;
+  $('bawah').hidden = !guru || !siswa.length;
 }
 
 function keluar() {

@@ -59,7 +59,9 @@ details details{border:0;padding-left:8px}details details summary{font-weight:60
 ol{padding-left:20px;font-size:14px;line-height:1.6}
 .opsi{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
 .opsi button{background:var(--lunak);color:var(--teks);font-size:13px;padding:9px 12px}.opsi button.aktif{background:var(--utama);color:#fff}
-video{width:100%;border-radius:12px;background:#000;aspect-ratio:3/4;object-fit:cover}
+video{width:100%;border-radius:12px;background:#000;aspect-ratio:4/3;max-height:34vh;object-fit:cover}
+#pemindai{position:sticky;top:0;z-index:3}
+#pemindai .baris2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #hasilScan{text-align:center;font-weight:700;font-size:18px;padding:12px;border-radius:10px;margin-top:8px}
 #hasilScan.ok{background:#dcfce7;color:#166534}#hasilScan.salah{background:#fee2e2;color:#991b1b}
 #cetak{padding:12px;background:#fff;color:#000}
@@ -67,7 +69,6 @@ video{width:100%;border-radius:12px;background:#000;aspect-ratio:3/4;object-fit:
 .qr{border:1px dashed #6b7280;text-align:center;padding:10px;break-inside:avoid;font-size:13px}
 .qr svg{width:100%;max-width:170px;height:auto}
 .qr img{width:36px;height:36px;object-fit:contain}
-body.memindai #bMenu{display:none}
 body.mencetak #panelLaporan,body.mencetak #panelMusik,body.mencetak #panelTambah,body.mencetak #panelSandi,body.mencetak header,body.mencetak .bilah,body.mencetak main,body.mencetak .bawah{display:none}
 @media print{.tanpaCetak,#pesan,#laci,#tirai{display:none!important}body{background:#fff;padding:0}#kartuQR{grid-template-columns:repeat(3,1fr)}}
 /* ---- tampilan penuh layar HP ---- */
@@ -115,7 +116,6 @@ main{max-width:none;padding:14px}
 .blokLogin .tab{margin:8px 0}
 .blokLogin input{background:var(--kartu)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-body.memindai .alat,body.memindai .ringkas{display:none}
 #panelLaporan,#panelMusik{position:fixed;inset:0;background:var(--latar);z-index:4;overflow-y:auto;padding-top:env(safe-area-inset-top)}
 select{width:100%;padding:12px;border:1px solid var(--garis);border-radius:10px;font-size:16px;background:var(--kartu);color:var(--teks)}
 .isi2{display:flex;gap:8px}.isi2 input{flex:1}.isi2 button{flex:none}
@@ -256,8 +256,10 @@ select{width:100%;padding:12px;border:1px solid var(--garis);border-radius:10px;
     <div id="pemindai" class="kartu" hidden>
       <video id="video" playsinline muted></video>
       <p id="hasilScan" role="status" data-t="arahkan">Arahkan kartu QR ke kamera</p>
-      <button type="button" class="lebar abu" id="bBalik" data-t="ganti">Ganti kamera</button>
-      <button type="button" class="lebar" id="bSelesai" data-t="selesai">Selesai scan</button>
+      <div class="baris2">
+        <button type="button" class="lebar abu" id="bBalik" data-t="ganti">Ganti kamera</button>
+        <button type="button" class="lebar abu" id="bSelesai" data-t="matikanKamera">Matikan kamera</button>
+      </div>
     </div>
     <div id="daftar"></div>
   </section>
