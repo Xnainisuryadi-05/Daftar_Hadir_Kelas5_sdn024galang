@@ -11,6 +11,21 @@
 :root{--utama:#0b4f9c;--latar:#eef4fb;--kartu:#fff;--teks:#1f2937;--redup:#6b7280;--lunak:#eef0f3;--garis:#d1d5db}
 [data-tema=merah]{--utama:#b91c1c;--latar:#f6f4f2}[data-tema=hijau]{--utama:#047857;--latar:#eef8f4}[data-tema=ungu]{--utama:#6d28d9;--latar:#f5f1fd}
 [data-tema=gelap]{--utama:#2563eb;--latar:#0f172a;--kartu:#1e293b;--teks:#f1f5f9;--redup:#94a3b8;--lunak:#334155;--garis:#475569}
+:root{--hex:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100' viewBox='0 0 56 100'%3E%3Cg fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M28 66L0 50V16L28 0l28 16v34L28 66v34'/%3E%3Cpath d='M28 0v34L0 50v34l28 16 28-16V50L28 34'/%3E%3C/g%3E%3C/svg%3E");--swirl:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cg fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round'%3E%3Cpath d='M100 100m0-8a8 8 0 1 1-8 8a18 18 0 0 1 18-18a30 30 0 0 1 30 30a44 44 0 0 1-44 44a60 60 0 0 1-60-60a78 78 0 0 1 78-78a98 98 0 0 1 98 98'/%3E%3Cpath d='M100 100m0 8a8 8 0 1 1 8-8a18 18 0 0 1-18 18a30 30 0 0 1-30-30a44 44 0 0 1 44-44a60 60 0 0 1 60 60a78 78 0 0 1-78 78' opacity='.55'/%3E%3C/g%3E%3C/svg%3E");--kb:var(--kartu);--gradGaris:linear-gradient(135deg,var(--utama),color-mix(in srgb,var(--utama) 35%,#fff) 45%,#38bdf8 75%,var(--utama))}
+/* Hiasan: sarang lebah, pusaran (swirl), dan jendela berbingkai gradien */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--utama);opacity:.07;-webkit-mask:var(--hex) 0 0/56px 100px;mask:var(--hex) 0 0/56px 100px}
+body::after{content:"";position:fixed;left:-70px;bottom:-70px;width:290px;height:290px;z-index:-1;pointer-events:none;background:var(--utama);opacity:.13;-webkit-mask:var(--swirl) center/contain no-repeat;mask:var(--swirl) center/contain no-repeat}
+header{position:relative;overflow:hidden}header>*{position:relative;z-index:1}
+header::before{content:"";position:absolute;inset:0;background:#fff;opacity:.4;-webkit-mask:var(--hex) 0 0/56px 100px;mask:var(--hex) 0 0/56px 100px}
+header::after{content:"";position:absolute;right:-55px;top:-60px;width:240px;height:240px;background:#fff;opacity:.75;-webkit-mask:var(--swirl) center/contain no-repeat;mask:var(--swirl) center/contain no-repeat}
+.kartu,.bilah{border:1.5px solid transparent;background:linear-gradient(var(--kb),var(--kb)) padding-box,var(--gradGaris) border-box}
+.kartu{position:relative;padding-top:28px}
+.kartu::before{content:"";position:absolute;top:9px;right:14px;width:8px;height:8px;border-radius:50%;background:#f87171;box-shadow:-14px 0 #fbbf24,-28px 0 #4ade80}
+.kartu::after{content:"";position:absolute;top:22px;left:14px;right:14px;height:1.5px;border-radius:2px;background:var(--gradGaris);opacity:.45}
+#cetak.kartu{padding-top:12px}#cetak::before,#cetak::after{display:none}
+/* Latar belakang pilihan pengguna */
+html.bergambar body{background:linear-gradient(color-mix(in srgb,var(--latar) 40%,transparent),color-mix(in srgb,var(--latar) 62%,transparent)),var(--gambar) center/cover fixed no-repeat}
+#latarPratinjau{height:70px;border-radius:12px;margin:8px 0;border:1.5px dashed var(--garis);background:var(--lunak) center/cover no-repeat}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:system-ui,sans-serif;background:var(--latar);color:var(--teks);padding-bottom:90px}
 header{background:linear-gradient(135deg,var(--utama),color-mix(in srgb,var(--utama),#000 35%));color:#fff;display:flex;align-items:center;gap:12px;padding:16px 14px 34px}
@@ -221,6 +236,12 @@ select{width:100%;padding:12px;border:1px solid var(--garis);border-radius:10px;
   <details><summary>&#9881;&#65039; <span data-t="setting"></span></summary>
     <label data-t="bahasa"></label><div class="opsi"><button type="button" data-atur="bahasa" data-nilai="id">Bahasa Indonesia</button><button type="button" data-atur="bahasa" data-nilai="en">English</button></div>
     <label data-t="tema"></label><div class="opsi"><button type="button" data-atur="tema" data-nilai="merah" data-t="merah"></button><button type="button" data-atur="tema" data-nilai="biru" data-t="biru"></button><button type="button" data-atur="tema" data-nilai="hijau" data-t="hijau"></button><button type="button" data-atur="tema" data-nilai="ungu" data-t="ungu"></button><button type="button" data-atur="tema" data-nilai="gelap" data-t="gelap"></button></div>
+    <label data-t="latar"></label>
+    <div id="latarPratinjau" aria-hidden="true"></div>
+    <div class="opsi"><button type="button" id="bLatarFile" data-t="unggahLatar"></button><button type="button" class="abu" id="bLatarReset" data-t="bawaan"></button></div>
+    <input id="fileLatar" type="file" accept="image/*" hidden>
+    <input id="urlLatar" type="url" inputmode="url" autocomplete="off" placeholder="https://contoh.com/gambar.jpg" data-t-ph="urlLatarPh">
+    <button type="button" class="lebar abu" id="bLatarUrl" data-t="pakaiUrl"></button>
     <label data-t="jam"></label><div class="opsi"><button type="button" data-atur="jam" data-nilai="digital" data-t="digital"></button><button type="button" data-atur="jam" data-nilai="analog" data-t="analog"></button><button type="button" data-atur="jam" data-nilai="keduanya" data-t="keduanya"></button></div>
   </details>
   <details><summary>&#10067; <span data-t="bantuan"></span></summary>
@@ -290,5 +311,6 @@ select{width:100%;padding:12px;border:1px solid var(--garis);border-radius:10px;
 <script src="xlsx.js"></script>
 <script src="laporan.js"></script>
 <script src="musik.js"></script>
+<script src="latar.js"></script>
 </body>
 </html>
