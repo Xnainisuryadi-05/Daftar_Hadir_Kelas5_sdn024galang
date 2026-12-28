@@ -86,10 +86,11 @@ function doPost(e) {
     if (q.aksi === 'lagu_daftar') return json_(laguDaftar_());
     if (q.aksi === 'lagu_ambil') return json_(laguAmbil_(q));
     // Hanya admin: edit data siswa, atur sandi tiap guru kelas, kelola musik
-    if (['lagu_unggah', 'lagu_hapus', 'admin_cek', 'tambah', 'sandi_kelas'].indexOf(q.aksi) >= 0) {
+    if (['lagu_unggah', 'lagu_hapus', 'admin_cek', 'tambah', 'hapus_siswa', 'sandi_kelas'].indexOf(q.aksi) >= 0) {
       cekAdmin_(q.sandiAdmin);
       if (q.aksi === 'admin_cek') return json_({ ok: true });
       if (q.aksi === 'tambah') return json_(tambah_(q));
+      if (q.aksi === 'hapus_siswa') return json_(hapusSiswa_(q));
       if (q.aksi === 'sandi_kelas') return json_(sandiKelas_(q));
       return json_(q.aksi === 'lagu_unggah' ? laguUnggah_(q) : laguHapus_(q));
     }
@@ -336,6 +337,29 @@ function tambah_(q) {
       sh.getRange(mulai, 1, baru.length, 8).setNumberFormat('@').setValues(baru);
     }
     return { ok: true, tambah: baru.length, lewati: daftar.length - baru.length };
+  } finally {
+    kunci.releaseLock();
+  }
+}
+
+// Admin menghapus siswa dari lembar Siswa. Riwayat di lembar Absensi tetap tersimpan.
+function hapusSiswa_(q) {
+  const daftar = (q.nis || []).map(String);
+  if (!daftar.length || daftar.length > 200) throw new Error('Pilih 1 sampai 200 siswa');
+  const kelas = kelasSah_(q.kelas);
+  const kunci = LockService.getScriptLock();
+  kunci.waitLock(20000);
+  try {
+    const sh = lembar_('Siswa');
+    const data = baca_('Siswa');
+    let hapus = 0;
+    for (let i = data.length - 1; i >= 0; i--) { // dari bawah agar nomor baris tidak bergeser
+      if (daftar.indexOf(String(data[i][0])) >= 0 && rapikan_(data[i][6]) === kelas) {
+        sh.deleteRow(i + 2);
+        hapus++;
+      }
+    }
+    return { ok: true, hapus: hapus };
   } finally {
     kunci.releaseLock();
   }

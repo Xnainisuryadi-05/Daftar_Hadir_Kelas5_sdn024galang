@@ -19,10 +19,8 @@ header{position:relative;overflow:hidden}header>*{position:relative;z-index:1}
 header::before{content:"";position:absolute;inset:0;background:#fff;opacity:.4;-webkit-mask:var(--hex) 0 0/56px 100px;mask:var(--hex) 0 0/56px 100px}
 header::after{content:"";position:absolute;right:-55px;top:-60px;width:240px;height:240px;background:#fff;opacity:.75;-webkit-mask:var(--swirl) center/contain no-repeat;mask:var(--swirl) center/contain no-repeat}
 .kartu,.bilah{border:1.5px solid transparent;background:linear-gradient(var(--kb),var(--kb)) padding-box,var(--gradGaris) border-box}
-.kartu{position:relative;padding-top:28px}
 .kartu::before{content:"";position:absolute;top:9px;right:14px;width:8px;height:8px;border-radius:50%;background:#f87171;box-shadow:-14px 0 #fbbf24,-28px 0 #4ade80}
 .kartu::after{content:"";position:absolute;top:22px;left:14px;right:14px;height:1.5px;border-radius:2px;background:var(--gradGaris);opacity:.45}
-#cetak.kartu{padding-top:12px}#cetak::before,#cetak::after{display:none}
 /* Latar belakang pilihan pengguna */
 html.bergambar body{background:linear-gradient(color-mix(in srgb,var(--latar) 40%,transparent),color-mix(in srgb,var(--latar) 62%,transparent)),var(--gambar) center/cover fixed no-repeat}
 #latarPratinjau{height:70px;border-radius:12px;margin:8px 0;border:1.5px dashed var(--garis);background:var(--lunak) center/cover no-repeat}
@@ -63,7 +61,8 @@ button.abu{background:var(--lunak);color:var(--teks)}
 .kelasGrid button{background:var(--lunak);color:var(--teks);padding:10px 0}.kelasGrid button.aktif{background:var(--utama);color:#fff}
 select.selGuru{width:100%;padding:.7em;border:1.5px solid var(--garis,#ccc);border-radius:12px;font:inherit;background:var(--kartu,#fff);color:inherit}
 #panelSandi{position:fixed;inset:0;background:var(--latar);z-index:4;overflow-y:auto}
-#panelTambah{position:fixed;inset:0;background:var(--latar);z-index:4;overflow-y:auto}
+#panelHapus,#panelTambah{position:fixed;inset:0;background:var(--latar);z-index:4;overflow-y:auto}
+.hRow{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--garis);font-size:14px}.hRow input{width:20px;height:20px;flex:none}
 .tombol.abu{background:var(--lunak);color:var(--teks);text-align:center}
 #tirai{position:fixed;inset:0;background:#0008;z-index:5}
 #laci{position:fixed;top:0;right:0;bottom:0;width:min(320px,88vw);background:var(--kartu);color:var(--teks);z-index:6;overflow-y:auto;padding:16px;box-shadow:-4px 0 20px #0005}
@@ -84,7 +83,7 @@ video{width:100%;border-radius:12px;background:#000;aspect-ratio:4/3;max-height:
 .qr{border:1px dashed #6b7280;text-align:center;padding:10px;break-inside:avoid;font-size:13px}
 .qr svg{width:100%;max-width:170px;height:auto}
 .qr img{width:36px;height:36px;object-fit:contain}
-body.mencetak #panelLaporan,body.mencetak #panelMusik,body.mencetak #panelTambah,body.mencetak #panelSandi,body.mencetak header,body.mencetak .bilah,body.mencetak main,body.mencetak .bawah{display:none}
+body.mencetak #panelLaporan,body.mencetak #panelMusik,body.mencetak #panelTambah,body.mencetak #panelHapus,body.mencetak #panelSandi,body.mencetak header,body.mencetak .bilah,body.mencetak main,body.mencetak .bawah{display:none}
 @media print{.tanpaCetak,#pesan,#laci,#tirai{display:none!important}body{background:#fff;padding:0}#kartuQR{grid-template-columns:repeat(3,1fr)}}
 /* ---- tampilan penuh layar HP ---- */
 html{-webkit-text-size-adjust:100%}
@@ -141,6 +140,18 @@ select{width:100%;padding:12px;border:1px solid var(--garis);border-radius:10px;
 .lagu button.judul{flex:1;text-align:left;background:none;color:var(--teks);padding:6px 0;font-weight:600}
 .lagu.main button.judul{color:var(--utama)}.lagu .hapus{background:#b91c1c;padding:8px 10px;font-size:12px}
 [hidden]{display:none!important}
+/* Jendela: ruang untuk garis judul dan tiga titik */
+.kartu{position:relative;padding-top:30px}
+#cetak.kartu{padding-top:12px}#cetak::before,#cetak::after{display:none}
+/* Daftar siswa di tampilan depan dibuat ringkas */
+#daftar .kartu{padding:22px 10px 8px;margin-bottom:8px;border-radius:12px}
+#daftar .kartu::before{top:7px;right:10px;width:6px;height:6px;box-shadow:-10px 0 #fbbf24,-20px 0 #4ade80}
+#daftar .kartu::after{top:16px;left:10px;right:10px}
+#daftar .avatar{width:28px;height:28px;font-size:13px}
+#daftar .sbaris{gap:8px}#daftar .sbaris b{font-size:14px}#daftar .sbaris .kecil{font-size:11px}
+#daftar .pilih{gap:4px;margin:6px 0}#daftar .pilih button{padding:6px 0;font-size:12px;border-radius:8px}
+#daftar input{padding:7px 9px;font-size:13px;border-radius:8px}
+#daftar .wa{font-size:12px;padding:6px 10px;margin-top:6px}
 </style>
 </head>
 <body>
@@ -202,6 +213,19 @@ select{width:100%;padding:12px;border:1px solid var(--garis);border-radius:10px;
     </form>
   </details>
 </main></div>
+<div id="panelHapus" hidden><main>
+  <form id="fHapus" class="kartu">
+    <div class="atas"><b data-t="hapusSiswa">Hapus Siswa</b><button type="button" class="abu" id="bTutupHapus" data-t="tutup">Tutup</button></div>
+    <p class="kecil" data-t="hapusInfo"></p>
+    <label for="hapusKelas" data-t="guruKelas"></label><select id="hapusKelas" class="selGuru" required></select>
+    <label for="sandiHapus" data-t="sandiAdmin"></label><input id="sandiHapus" type="password" required autocomplete="off">
+    <button class="lebar" id="bTampilHapus" data-t="tampilSiswa"></button>
+  </form>
+  <div id="hapusDaftar" class="kartu" hidden>
+    <div id="hapusIsi"></div>
+    <button type="button" class="lebar" id="bHapusPilih" style="background:#b91c1c"></button>
+  </div>
+</main></div>
 <div id="panelTambah" hidden><main>
   <form id="fTambah" class="kartu">
     <div class="atas"><b data-t="tambah">Tambah Siswa</b><button type="button" class="abu" id="bTutupTambah" data-t="tutup">Tutup</button></div>
@@ -232,6 +256,7 @@ select{width:100%;padding:12px;border:1px solid var(--garis);border-radius:10px;
   <button type="button" class="lebar" id="bLaporan">&#128202; <span data-t="laporan">Laporan</span></button>
   <button type="button" class="lebar" id="bMusik">&#127925; <span data-t="musik">Pemutar MP3</span></button>
   <button type="button" class="lebar abu" id="bTambah">&#10133; <span data-t="tambah">Tambah Siswa</span> <small>(Admin)</small></button>
+  <button type="button" class="lebar abu" id="bHapusSiswa">&#128465;&#65039; <span data-t="hapusSiswa">Hapus Siswa</span> <small>(Admin)</small></button>
   <button type="button" class="lebar abu" id="bSandi">&#128274; <span data-t="gantiSandi">Atur Sandi Guru</span> <small>(Admin)</small></button>
   <details><summary>&#9881;&#65039; <span data-t="setting"></span></summary>
     <label data-t="bahasa"></label><div class="opsi"><button type="button" data-atur="bahasa" data-nilai="id">Bahasa Indonesia</button><button type="button" data-atur="bahasa" data-nilai="en">English</button></div>
@@ -312,5 +337,6 @@ select{width:100%;padding:12px;border:1px solid var(--garis);border-radius:10px;
 <script src="laporan.js"></script>
 <script src="musik.js"></script>
 <script src="latar.js"></script>
+<script src="hapus.js"></script>
 </body>
 </html>

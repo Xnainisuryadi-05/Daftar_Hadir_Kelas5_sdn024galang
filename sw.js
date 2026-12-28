@@ -1,6 +1,6 @@
 // Ambil dari internet dulu; pakai simpanan hanya saat offline.
-const CACHE = 'absensi-v13';
-const FILES = ['./', 'index.html', 'app.js', 'ui.js', 'siswa.js', 'xlsx.js', 'laporan.js', 'musik.js', 'latar.js', 'format_siswa.xlsx', 'logo.png', 'jsQR.js', 'qrcode.js', 'config.js', 'manifest.webmanifest', 'icon-192.png'];
+const CACHE = 'absensi-v14';
+const FILES = ['./', 'index.html', 'app.js', 'ui.js', 'siswa.js', 'xlsx.js', 'laporan.js', 'musik.js', 'latar.js', 'hapus.js', 'format_siswa.xlsx', 'logo.png', 'jsQR.js', 'qrcode.js', 'config.js', 'manifest.webmanifest', 'icon-192.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))));
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
