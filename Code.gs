@@ -87,11 +87,12 @@ function doPost(e) {
     if (q.aksi === 'lagu_daftar') return json_(laguDaftar_());
     if (q.aksi === 'lagu_ambil') return json_(laguAmbil_(q));
     // Hanya admin: edit data siswa, atur sandi tiap guru kelas, kelola musik
-    if (['lagu_unggah', 'lagu_hapus', 'admin_cek', 'tambah', 'hapus_siswa', 'sandi_kelas'].indexOf(q.aksi) >= 0) {
+    if (['lagu_unggah', 'lagu_hapus', 'admin_cek', 'tambah', 'hapus_siswa', 'siswa_daftar', 'sandi_kelas'].indexOf(q.aksi) >= 0) {
       cekAdmin_(q.sandiAdmin);
       if (q.aksi === 'admin_cek') return json_({ ok: true });
       if (q.aksi === 'tambah') return json_(tambah_(q));
       if (q.aksi === 'hapus_siswa') return json_(hapusSiswa_(q));
+      if (q.aksi === 'siswa_daftar') return json_(siswaDaftar_(q));
       if (q.aksi === 'sandi_kelas') return json_(sandiKelas_(q));
       return json_(q.aksi === 'lagu_unggah' ? laguUnggah_(q) : laguHapus_(q));
     }
@@ -438,6 +439,12 @@ function tambah_(q) {
   }
 }
 
+// Admin melihat daftar siswa satu kelas (untuk menu Hapus Siswa)
+function siswaDaftar_(q) {
+  const k = kelasSah_(q.kelas);
+  return { ok: true, siswa: baca_('Siswa').filter(function (r) { return r[0] && rapikan_(r[6]) === k; })
+    .map(function (r) { return { nis: String(r[0]), nama: r[1] }; }) };
+}
 // Admin menghapus siswa dari lembar Siswa. Riwayat di lembar Absensi tetap tersimpan.
 function hapusSiswa_(q) {
   const daftar = (q.nis || []).map(String);

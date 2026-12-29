@@ -2,14 +2,19 @@
 Object.assign(TEKS.id, {
   hapusSiswa: 'Hapus Siswa', tampilSiswa: 'Tampilkan daftar siswa', hapusInfo: 'Pilih kelas dan masukkan sandi admin. Riwayat absensi lama tetap tersimpan, tetapi siswa yang dihapus tidak bisa discan lagi.',
   hapusTerpilih: 'Hapus terpilih ({0})', hapusKosong: 'Belum ada siswa yang dipilih.', hapusTanya: 'Hapus {0} siswa dari kelas {1}? Tindakan ini tidak bisa dibatalkan.',
-  hapusOk: '{0} siswa dihapus.', hapusTidakAda: 'Kelas ini belum punya siswa.'
+  hapusOk: '{0} siswa dihapus.', serverLama: 'Kode Apps Script belum diperbarui. Tempel Code.gs terbaru lalu Terapkan > Kelola penerapan > Edit > Versi baru.', hapusTidakAda: 'Kelas ini belum punya siswa.'
 });
 Object.assign(TEKS.en, {
   hapusSiswa: 'Delete Students', tampilSiswa: 'Show student list', hapusInfo: 'Choose a class and enter the admin password. Past attendance history is kept, but deleted students can no longer be scanned.',
   hapusTerpilih: 'Delete selected ({0})', hapusKosong: 'No student selected.', hapusTanya: 'Delete {0} students from class {1}? This cannot be undone.',
-  hapusOk: '{0} students deleted.', hapusTidakAda: 'This class has no students yet.'
+  hapusOk: '{0} students deleted.', serverLama: 'The Apps Script code is outdated. Paste the latest Code.gs, then Deploy > Manage deployments > Edit > New version.', hapusTidakAda: 'This class has no students yet.'
 });
 
+// Server yang sudah diperbarui selalu menjawab "Kata sandi admin ..." untuk aksi admin.
+// Jawaban "Kata sandi salah" polos berarti kode Apps Script di Spreadsheet masih versi lama.
+function galatAdmin(err) {
+  return err.message === TEKS.id.salahSandi ? t('serverLama') : terjemah(err.message);
+}
 let hapusData = { kelas: '', sandi: '', siswa: [] };
 function isiHapusKelas() {
   const v = $('hapusKelas').value || kelas;
@@ -35,11 +40,10 @@ $('fHapus').onsubmit = async e => {
   e.preventDefault();
   const tombol = $('bTampilHapus'); tombol.disabled = true;
   try {
-    // sandi admin juga diterima sebagai sandi guru untuk membaca daftar kelas
-    const r = await api({ aksi: 'kelas', sandi: $('sandiHapus').value, tanggal: hariIni(), kelas: $('hapusKelas').value });
+    const r = await api({ aksi: 'siswa_daftar', sandiAdmin: $('sandiHapus').value, kelas: $('hapusKelas').value });
     hapusData = { kelas: $('hapusKelas').value, sandi: $('sandiHapus').value, siswa: r.siswa };
     gambarHapus();
-  } catch (err) { pesan(terjemah(err.message)); }
+  } catch (err) { pesan(galatAdmin(err)); }
   tombol.disabled = false;
 };
 $('bHapusPilih').onclick = async () => {
@@ -52,6 +56,6 @@ $('bHapusPilih').onclick = async () => {
     hapusData.siswa = hapusData.siswa.filter(s => !nis.includes(s.nis));
     gambarHapus(); pesan(t('hapusOk', r.hapus));
     if (sesi && sesi.kelas === hapusData.kelas) { siswa = siswa.filter(s => !nis.includes(s.nis)); gambar(); }
-  } catch (err) { pesan(terjemah(err.message)); $('bHapusPilih').disabled = false; }
+  } catch (err) { pesan(galatAdmin(err)); $('bHapusPilih').disabled = false; }
 };
 terapkan();
