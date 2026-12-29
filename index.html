@@ -61,7 +61,7 @@ button.abu{background:var(--lunak);color:var(--teks)}
 .kelasGrid button{background:var(--lunak);color:var(--teks);padding:10px 0}.kelasGrid button.aktif{background:var(--utama);color:#fff}
 select.selGuru{width:100%;padding:.7em;border:1.5px solid var(--garis,#ccc);border-radius:12px;font:inherit;background:var(--kartu,#fff);color:inherit}
 #panelSandi{position:fixed;inset:0;background:var(--latar);z-index:4;overflow-y:auto}
-#panelHapus,#panelTambah{position:fixed;inset:0;background:var(--latar);z-index:4;overflow-y:auto}
+#panelJurnal,#panelHapus,#panelTambah{position:fixed;inset:0;background:var(--latar);z-index:4;overflow-y:auto}
 .hRow{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--garis);font-size:14px}.hRow input{width:20px;height:20px;flex:none}
 .tombol.abu{background:var(--lunak);color:var(--teks);text-align:center}
 #tirai{position:fixed;inset:0;background:#0008;z-index:5}
@@ -83,7 +83,7 @@ video{width:100%;border-radius:12px;background:#000;aspect-ratio:4/3;max-height:
 .qr{border:1px dashed #6b7280;text-align:center;padding:10px;break-inside:avoid;font-size:13px}
 .qr svg{width:100%;max-width:170px;height:auto}
 .qr img{width:36px;height:36px;object-fit:contain}
-body.mencetak #panelLaporan,body.mencetak #panelMusik,body.mencetak #panelTambah,body.mencetak #panelHapus,body.mencetak #panelSandi,body.mencetak header,body.mencetak .bilah,body.mencetak main,body.mencetak .bawah{display:none}
+body.mencetak #panelLaporan,body.mencetak #panelMusik,body.mencetak #panelTambah,body.mencetak #panelHapus,body.mencetak #panelJurnal,body.mencetak #panelSandi,body.mencetak header,body.mencetak .bilah,body.mencetak main,body.mencetak .bawah{display:none}
 @media print{.tanpaCetak,#pesan,#laci,#tirai{display:none!important}body{background:#fff;padding:0}#kartuQR{grid-template-columns:repeat(3,1fr)}}
 /* ---- tampilan penuh layar HP ---- */
 html{-webkit-text-size-adjust:100%}
@@ -122,7 +122,7 @@ main{max-width:none;padding:14px}
 .ringkas div{background:var(--kartu);border-radius:14px;padding:8px 2px;text-align:center;font-size:12px;box-shadow:0 2px 10px #0000000f}
 .ringkas b{display:block;font-size:22px}
 .pilih button{min-height:46px;font-size:15px;border-radius:12px}
-.bawah{padding:10px 14px calc(10px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0}
+.bawah{z-index:3;padding:10px 14px calc(10px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0}
 .bawah button{padding:15px;border-radius:14px;font-size:16px;max-width:none}
 #laci{width:min(350px,92vw);padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))}
 #laci .lebar{margin-top:8px}
@@ -152,13 +152,50 @@ select{width:100%;padding:12px;border:1px solid var(--garis);border-radius:10px;
 #daftar .pilih{gap:4px;margin:6px 0}#daftar .pilih button{padding:6px 0;font-size:12px;border-radius:8px}
 #daftar input{padding:7px 9px;font-size:13px;border-radius:8px}
 #daftar .wa{font-size:12px;padding:6px 10px;margin-top:6px}
+/* ===== Menu gaya Bento Grid ===== */
+.judulHead{flex:1;min-width:0;padding-top:8px}
+header{align-items:flex-start}
+.kiri{flex:none;display:flex;flex-direction:column;align-items:center;gap:10px;width:64px}
+#bMenu{width:56px;height:40px;border-radius:14px;font-size:22px}
+#laci{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start;left:0;right:auto;width:min(360px,92vw);padding:14px;background:var(--latar);box-shadow:6px 0 24px #0005}
+#laci>*{margin:0;min-width:0}
+.l2{grid-column:span 2}
+.ubin{border-radius:22px;padding:14px;color:var(--teks);border:1.5px solid transparent;background:linear-gradient(var(--kartu),var(--kartu)) padding-box,var(--gradGaris) border-box;box-shadow:0 4px 14px #0000000f}
+button.ubin{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:4px;min-height:96px;text-align:left;font-weight:800;font-size:15px}
+button.ubin .ik{font-size:30px;line-height:1;margin-bottom:6px}
+button.ubin small{font-weight:700;font-size:11px;opacity:.6;text-transform:uppercase;letter-spacing:.6px}
+button.ubin.l2{min-height:84px}
+.ubinJurnal{color:#fff;background:linear-gradient(135deg,var(--utama),color-mix(in srgb,var(--utama),#000 40%)) padding-box,var(--gradGaris) border-box;min-height:110px}
+.ubinJurnal small{opacity:.85!important}
+.ubinBiru{background:linear-gradient(color-mix(in srgb,#2563eb 14%,var(--kartu)),color-mix(in srgb,#2563eb 14%,var(--kartu))) padding-box,var(--gradGaris) border-box}
+.ubinEmas{background:linear-gradient(color-mix(in srgb,#f59e0b 20%,var(--kartu)),color-mix(in srgb,#f59e0b 20%,var(--kartu))) padding-box,var(--gradGaris) border-box}
+button.ubin.abu{background:linear-gradient(var(--lunak),var(--lunak)) padding-box,var(--gradGaris) border-box}
+#laci details.ubin{padding:4px 14px;border-bottom:1.5px solid transparent}
+#laci details.ubin summary{padding:12px 0}
+.blokLogin.ubin{padding:14px}
+.hijau{background:#15803d}
+/* ===== Tombol gaya Spring Easing ===== */
+:root{--pegas:cubic-bezier(.34,1.56,.64,1)}
+@supports (transition-timing-function:linear(0,1)){:root{--pegas:linear(0,.2 2.5%,.62 6%,.97 10%,1.12 14%,1.16 17%,1.1 21%,1.03 27%,.985 34%,.98 40%,.995 50%,1.003 60%,1)}}
+button,.tombol,.ubin,.dd button{transition:transform .6s var(--pegas),box-shadow .25s,background-color .2s,filter .2s;-webkit-tap-highlight-color:transparent}
+button:not(:disabled):active,.tombol:active,.ubin:active{transform:scale(.9)}
+.lebar:not(:disabled):active{transform:scale(.96)}
+@media(hover:hover){button:not(:disabled):hover,.tombol:hover{transform:scale(1.04)}.lebar:not(:disabled):hover{transform:scale(1.015)}}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+@keyframes geser{from{transform:translateX(-100%)}}
+#laci:not([hidden]){animation:geser .45s cubic-bezier(.2,.9,.25,1)}
+#laci:not([hidden])>*{animation:pop .7s var(--pegas) backwards;animation-delay:calc(var(--n,0)*45ms)}
+#laci>:nth-child(1){--n:1}#laci>:nth-child(2){--n:2}#laci>:nth-child(3){--n:3}#laci>:nth-child(4){--n:4}#laci>:nth-child(5){--n:5}#laci>:nth-child(6){--n:6}#laci>:nth-child(7){--n:7}#laci>:nth-child(8){--n:8}#laci>:nth-child(9){--n:9}#laci>:nth-child(10){--n:10}#laci>:nth-child(11){--n:11}#laci>:nth-child(12){--n:12}#laci>:nth-child(13){--n:13}#laci>:nth-child(14){--n:14}#laci>:nth-child(15){--n:15}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <header>
-  <img src="logo.png" alt="Logo sekolah">
-  <div><h1 data-t="judul">ABSENSI SISWA</h1><p>SD Negeri 024 Galang</p></div>
-  <button type="button" id="bMenu" aria-expanded="false" aria-label="Menu">&#9776;</button>
+  <div class="kiri">
+    <img src="logo.png" alt="Logo sekolah">
+    <button type="button" id="bMenu" aria-expanded="false" aria-label="Menu">&#9776;</button>
+  </div>
+  <div class="judulHead"><h1 data-t="judul">ABSENSI SISWA</h1><p>SD Negeri 024 Galang</p></div>
 </header>
 <div class="bilah">
   <span id="hariTanggal"></span>
@@ -213,6 +250,19 @@ select{width:100%;padding:12px;border:1px solid var(--garis);border-radius:10px;
     </form>
   </details>
 </main></div>
+<div id="panelJurnal" hidden><main>
+  <form id="fJurnal" class="kartu">
+    <div class="atas"><b data-t="jurnal">Jurnal Harian</b><button type="button" class="abu" id="bTutupJurnal" data-t="tutup">Tutup</button></div>
+    <p class="kecil" id="jurnalInfo"></p>
+    <label for="jurnalTanggal" data-t="tanggal"></label><input id="jurnalTanggal" type="date" required>
+    <label for="jurnalJudul" data-t="jurnalJudul"></label><input id="jurnalJudul" maxlength="100" data-t-ph="jurnalJudulPh">
+    <label for="jurnalFile" data-t="jurnalFile"></label>
+    <input id="jurnalFile" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" required>
+    <p class="kecil" data-t="jurnalBatas"></p>
+    <button class="lebar" id="bJurnalUnggah" data-t="jurnalUnggah"></button>
+  </form>
+  <div class="kartu"><b data-t="jurnalDaftar"></b><div id="jurnalIsi"></div></div>
+</main></div>
 <div id="panelHapus" hidden><main>
   <form id="fHapus" class="kartu">
     <div class="atas"><b data-t="hapusSiswa">Hapus Siswa</b><button type="button" class="abu" id="bTutupHapus" data-t="tutup">Tutup</button></div>
@@ -238,8 +288,8 @@ select{width:100%;padding:12px;border:1px solid var(--garis);border-radius:10px;
   </form>
 </main></div>
 <aside id="laci" hidden>
-  <div class="atas"><b data-t="menu">Menu</b><button type="button" class="abu" id="bTutupMenu" data-t="tutup">Tutup</button></div>
-  <div class="blokLogin">
+  <div class="atas l2"><b data-t="menu">Menu</b><button type="button" class="abu" id="bTutupMenu" data-t="tutup">Tutup</button></div>
+  <div class="blokLogin ubin l2">
     <div id="formLogin">
       <b>&#128272; <span data-t="loginGuru"></span></b>
       <form id="fGuru">
@@ -253,12 +303,13 @@ select{width:100%;padding:12px;border:1px solid var(--garis);border-radius:10px;
       <button type="button" class="lebar abu" id="bKeluar" data-t="keluar">Keluar</button>
     </div>
   </div>
-  <button type="button" class="lebar" id="bLaporan">&#128202; <span data-t="laporan">Laporan</span></button>
-  <button type="button" class="lebar" id="bMusik">&#127925; <span data-t="musik">Pemutar MP3</span></button>
-  <button type="button" class="lebar abu" id="bTambah">&#10133; <span data-t="tambah">Tambah Siswa</span> <small>(Admin)</small></button>
-  <button type="button" class="lebar abu" id="bHapusSiswa">&#128465;&#65039; <span data-t="hapusSiswa">Hapus Siswa</span> <small>(Admin)</small></button>
-  <button type="button" class="lebar abu" id="bSandi">&#128274; <span data-t="gantiSandi">Atur Sandi Guru</span> <small>(Admin)</small></button>
-  <details><summary>&#9881;&#65039; <span data-t="setting"></span></summary>
+  <button type="button" class="ubin l2 ubinJurnal" id="bJurnal"><span class="ik">&#128211;</span><span data-t="jurnal">Jurnal Harian</span><small data-t="jurnalSub">Upload file</small></button>
+  <button type="button" class="ubin ubinBiru" id="bLaporan"><span class="ik">&#128202;</span><span data-t="laporan">Laporan</span></button>
+  <button type="button" class="ubin ubinEmas" id="bMusik"><span class="ik">&#127925;</span><span data-t="musik">Pemutar MP3</span></button>
+  <button type="button" class="ubin abu" id="bTambah"><span class="ik">&#10133;</span><span data-t="tambah">Tambah Siswa</span><small>Admin</small></button>
+  <button type="button" class="ubin abu" id="bHapusSiswa"><span class="ik">&#128465;&#65039;</span><span data-t="hapusSiswa">Hapus Siswa</span><small>Admin</small></button>
+  <button type="button" class="ubin abu l2" id="bSandi"><span class="ik">&#128274;</span><span data-t="gantiSandi">Atur Sandi Guru</span><small>Admin</small></button>
+  <details class="ubin l2"><summary>&#9881;&#65039; <span data-t="setting"></span></summary>
     <label data-t="bahasa"></label><div class="opsi"><button type="button" data-atur="bahasa" data-nilai="id">Bahasa Indonesia</button><button type="button" data-atur="bahasa" data-nilai="en">English</button></div>
     <label data-t="tema"></label><div class="opsi"><button type="button" data-atur="tema" data-nilai="merah" data-t="merah"></button><button type="button" data-atur="tema" data-nilai="biru" data-t="biru"></button><button type="button" data-atur="tema" data-nilai="hijau" data-t="hijau"></button><button type="button" data-atur="tema" data-nilai="ungu" data-t="ungu"></button><button type="button" data-atur="tema" data-nilai="gelap" data-t="gelap"></button></div>
     <label data-t="latar"></label>
@@ -269,13 +320,13 @@ select{width:100%;padding:12px;border:1px solid var(--garis);border-radius:10px;
     <button type="button" class="lebar abu" id="bLatarUrl" data-t="pakaiUrl"></button>
     <label data-t="jam"></label><div class="opsi"><button type="button" data-atur="jam" data-nilai="digital" data-t="digital"></button><button type="button" data-atur="jam" data-nilai="analog" data-t="analog"></button><button type="button" data-atur="jam" data-nilai="keduanya" data-t="keduanya"></button></div>
   </details>
-  <details><summary>&#10067; <span data-t="bantuan"></span></summary>
-    <details><summary data-t="loginJudul"></summary><ol data-daftar="login"></ol></details>
-    <details><summary data-t="qrJudul"></summary><ol data-daftar="qr"></ol></details>
-    <details><summary data-t="laporanJudul"></summary><ol data-daftar="laporanBantu"></ol></details>
-    <details><summary data-t="musikJudul"></summary><ol data-daftar="musikBantu"></ol></details>
+  <details class="ubin l2"><summary>&#10067; <span data-t="bantuan"></span></summary>
+    <details class="ubin l2"><summary data-t="loginJudul"></summary><ol data-daftar="login"></ol></details>
+    <details class="ubin l2"><summary data-t="qrJudul"></summary><ol data-daftar="qr"></ol></details>
+    <details class="ubin l2"><summary data-t="laporanJudul"></summary><ol data-daftar="laporanBantu"></ol></details>
+    <details class="ubin l2"><summary data-t="musikJudul"></summary><ol data-daftar="musikBantu"></ol></details>
   </details>
-  <details><summary>&#8505;&#65039; <span data-t="tentang"></span></summary>
+  <details class="ubin l2"><summary>&#8505;&#65039; <span data-t="tentang"></span></summary>
     <p><b>Absensi Siswa</b><br>SD Negeri 024 Galang</p><p data-t="dibuat">Dibuat oleh Mr. Xnaini</p>
   </details>
 </aside>
@@ -297,6 +348,7 @@ select{width:100%;padding:12px;border:1px solid var(--garis);border-radius:10px;
     <div id="menu" class="kartu" hidden>
       <b id="judul"></b>
       <button type="button" class="lebar" id="bScan" data-t="mulaiScan">Mulai scan QR</button>
+      <button type="button" class="lebar hijau" id="bHadirSemua" data-t="hadirSemua">&#10004; Hadir Semua</button>
       <button type="button" class="lebar abu" id="bKartu" data-t="cetakQR">Cetak kartu QR</button>
     </div>
     <div id="pemindai" class="kartu" hidden>
@@ -338,5 +390,6 @@ select{width:100%;padding:12px;border:1px solid var(--garis);border-radius:10px;
 <script src="musik.js"></script>
 <script src="latar.js"></script>
 <script src="hapus.js"></script>
+<script src="jurnal.js"></script>
 </body>
 </html>

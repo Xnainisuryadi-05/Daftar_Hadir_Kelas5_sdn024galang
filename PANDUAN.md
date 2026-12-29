@@ -88,3 +88,7 @@ Lupa sandi guru: admin mengaturnya lagi lewat menu di atas.
 - Email dibatasi sekitar 100 penerima per hari; 5A dan 5B dengan email hadir bisa mendekati batas itu.
 - Kode anak bersifat rahasia; siapa pun yang tahu kodenya bisa melihat kehadiran anak itu.
 - Minta persetujuan orang tua dan kepala sekolah sebelum memasukkan data siswa.
+
+## J. Jurnal Harian dan Hadir Semua
+- **Jurnal Harian**: guru login > ☰ > Jurnal Harian > pilih tanggal, isi judul (boleh kosong), pilih file (PDF, Word, Excel, JPG/PNG, maksimal 5 MB) > Unggah. File tersimpan di Google Drive folder "Jurnal Harian SDN024", daftarnya di tab **Jurnal** Spreadsheet. Guru hanya melihat jurnal kelasnya sendiri dan bisa mengunduh atau menghapusnya.
+- **Hadir Semua**: di halaman absensi, tombol hijau menandai semua siswa yang masih kosong menjadi Hadir (status Sakit/Izin/Alpa yang sudah diisi tidak ditimpa). Ubah yang tidak hadir, lalu tekan Simpan absensi.

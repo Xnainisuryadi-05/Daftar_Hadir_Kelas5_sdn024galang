@@ -9,6 +9,7 @@ const HEADER = {
   Siswa:   ['NIS', 'Nama Siswa', 'Nama Orang Tua', 'No HP Orang Tua', 'Email Orang Tua', 'Kode Orang Tua', 'Kelas', 'Kode QR'],
   Absensi: ['Tanggal', 'NIS', 'Nama Siswa', 'Status', 'Keterangan', 'Waktu Simpan', 'Guru', 'Kelas'],
   Musik:   ['ID', 'Judul', 'File ID', 'Ukuran KB', 'Diunggah', 'Pengunggah'],
+  Jurnal:  ['ID', 'Tanggal', 'Kelas', 'Judul', 'Nama File', 'File ID', 'Ukuran KB', 'Diunggah', 'Guru'],
   Rekap:   ['Bulan', 'NIS', 'Nama Siswa', 'Hadir', 'Sakit', 'Izin', 'Alpa', '% Kehadiran', 'Kelas']
 };
 
@@ -96,6 +97,10 @@ function doPost(e) {
     }
     // Guru kelas: sandi milik kelasnya sendiri
     cekSandi_(q.sandi, q.kelas);
+    if (q.aksi === 'jurnal_daftar') return json_(jurnalDaftar_(q));
+    if (q.aksi === 'jurnal_unggah') return json_(jurnalUnggah_(q));
+    if (q.aksi === 'jurnal_ambil') return json_(jurnalAmbil_(q));
+    if (q.aksi === 'jurnal_hapus') return json_(jurnalHapus_(q));
     if (q.aksi === 'laporan') return json_(laporan_(q));
     if (q.aksi === 'kelas') return json_(kelas_(q));
     if (q.aksi === 'simpan') return json_(simpan_(q));
@@ -202,6 +207,97 @@ function laguHapus_(q) {
       }
     }
     throw new Error('Lagu tidak ditemukan');
+  } finally {
+    kunci.releaseLock();
+  }
+}
+
+// ---- Jurnal Harian: guru mengunggah file jurnal per kelas dan tanggal ----
+const MAKS_JURNAL = 5 * 1024 * 1024;
+const JENIS_JURNAL = {
+  pdf: 'application/pdf', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg',
+  doc: 'application/msword', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  xls: 'application/vnd.ms-excel', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+};
+function folderJurnal_() {
+  const it = DriveApp.getFoldersByName('Jurnal Harian SDN024');
+  return it.hasNext() ? it.next() : DriveApp.createFolder('Jurnal Harian SDN024');
+}
+function lembarJurnal_() {
+  const ss = SpreadsheetApp.getActive();
+  let sh = ss.getSheetByName('Jurnal');
+  if (!sh) { // spreadsheet lama belum punya lembar ini: dibuat otomatis
+    sh = ss.insertSheet('Jurnal');
+    sh.getRange(1, 1, sh.getMaxRows(), HEADER.Jurnal.length).setNumberFormat('@');
+    sh.getRange(1, 1, 1, HEADER.Jurnal.length).setValues([HEADER.Jurnal])
+      .setFontWeight('bold').setBackground('#b91c1c').setFontColor('#ffffff');
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+function jurnalCocok_(ext, b) {
+  const pdf = b[0] === 0x25 && b[1] === 0x50 && b[2] === 0x44 && b[3] === 0x46;
+  const png = b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4E && b[3] === 0x47;
+  const jpg = b[0] === 0xFF && b[1] === 0xD8;
+  const zip = b[0] === 0x50 && b[1] === 0x4B;
+  const ole = b[0] === 0xD0 && b[1] === 0xCF && b[2] === 0x11 && b[3] === 0xE0;
+  return { pdf: pdf, png: png, jpg: jpg, jpeg: jpg, docx: zip, xlsx: zip, doc: ole, xls: ole }[ext] === true;
+}
+function jurnalDaftar_(q) {
+  const k = kelasSah_(q.kelas);
+  lembarJurnal_();
+  const hasil = baca_('Jurnal').filter(function (r) { return r[0] && rapikan_(r[2]) === k; }).map(function (r) {
+    return { id: String(r[0]), tanggal: tgl_(r[1]), judul: r[3], nama: r[4], kb: Number(r[6]) || 0, guru: r[8] };
+  }).sort(function (a, b) { return a.tanggal < b.tanggal ? 1 : a.tanggal > b.tanggal ? -1 : 0; });
+  return { ok: true, jurnal: hasil.slice(0, 60) };
+}
+function jurnalUnggah_(q) {
+  const k = kelasSah_(q.kelas);
+  const tanggal = cekTanggal_(q.tanggal);
+  const judul = aman_(String(q.judul || '').trim()).slice(0, 100);
+  const nama = String(q.nama || '').replace(/[^\w .-]/g, '_').slice(-80);
+  const ext = (nama.split('.').pop() || '').toLowerCase();
+  if (!JENIS_JURNAL[ext]) throw new Error('Jenis file harus PDF, Word, Excel, atau gambar (JPG/PNG)');
+  const bytes = Utilities.base64Decode(String(q.data || ''));
+  if (!bytes.length || bytes.length > MAKS_JURNAL) throw new Error('Ukuran file maksimal 5 MB');
+  const b = bytes.map(function (x) { return x & 255; });
+  if (!jurnalCocok_(ext, b)) throw new Error('Isi file tidak sesuai jenisnya');
+  const kunci = LockService.getScriptLock();
+  kunci.waitLock(20000);
+  try {
+    const sh = lembarJurnal_();
+    const id = 'J' + new Date().getTime();
+    const berkas = folderJurnal_().createFile(Utilities.newBlob(bytes, JENIS_JURNAL[ext], 'Jurnal_' + k + '_' + tanggal + '_' + id + '.' + ext));
+    const baris = Math.max(sh.getLastRow(), 1) + 1;
+    sh.getRange(baris, 1, 1, 9).setNumberFormat('@').setValues([[id, tanggal, k, judul || nama, aman_(nama), berkas.getId(),
+      String(Math.round(bytes.length / 1024)), Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm'), aman_(String(q.guru || 'Guru kelas ' + k).slice(0, 50))]]);
+    return { ok: true, id: id };
+  } finally {
+    kunci.releaseLock();
+  }
+}
+function jurnalCari_(q) {
+  const k = kelasSah_(q.kelas);
+  lembarJurnal_();
+  const data = baca_('Jurnal');
+  for (let i = 0; i < data.length; i++) {
+    if (String(data[i][0]) === String(q.id) && rapikan_(data[i][2]) === k) return { baris: data[i], nomor: i + 2 };
+  }
+  throw new Error('Jurnal tidak ditemukan');
+}
+function jurnalAmbil_(q) {
+  const c = jurnalCari_(q);
+  const blob = DriveApp.getFileById(c.baris[5]).getBlob();
+  return { ok: true, nama: c.baris[4], jenis: blob.getContentType(), data: Utilities.base64Encode(blob.getBytes()) };
+}
+function jurnalHapus_(q) {
+  const kunci = LockService.getScriptLock();
+  kunci.waitLock(20000);
+  try {
+    const c = jurnalCari_(q);
+    try { DriveApp.getFileById(c.baris[5]).setTrashed(true); } catch (err) { console.warn(err.message); }
+    lembarJurnal_().deleteRow(c.nomor);
+    return { ok: true };
   } finally {
     kunci.releaseLock();
   }
